@@ -107,7 +107,7 @@ The action is done once because the outside system refuses a repeat of its key.
 
 | Feature | Kind |
 |---|---|
-| A run started from a request, one run per request id | Core |
+| A run started from a request, one run per request id while Temporal keeps the run | Core |
 | The model's decision as a recorded step: reject, accept or ask a person, with a reason | Core |
 | The wait for a person, who accepts or declines; a late or second decision is refused | Core |
 | One timer: an unanswered request expires with no action | Core |
@@ -135,7 +135,7 @@ The action is done once because the outside system refuses a repeat of its key.
 | Sending the request to a person when the model stays unreachable | The workflow, around the decision step |
 | Limits in code on what the model may accept by itself | The decision step, after the model answers |
 | Undoing an action, and several actions in a row | The workflow, after the action step, each action with a key of its own |
-| Starting a request again after its run failed | `start_run`, which refuses a used id |
+| Starting a request again after its run failed | `start_run`, which refuses an id whose run Temporal still keeps |
 | Changing the workflow's code while runs are waiting | Temporal's versioning, in `request_workflow.py` |
 | A production Temporal: a cluster or Temporal Cloud, TLS, namespaces | `connect` and the settings |
 | Metrics, tracing and the model's cost | The worker and the decision model |

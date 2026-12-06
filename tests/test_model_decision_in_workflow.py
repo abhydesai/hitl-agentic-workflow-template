@@ -4,7 +4,14 @@ import pytest
 from temporalio.client import WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 
-from hitl_workflow.request_types import ModelRoute, Outcome, Stage
+from hitl_workflow.request_types import (
+    ActionReceipt,
+    ModelDecision,
+    ModelRoute,
+    Outcome,
+    RunView,
+    Stage,
+)
 from hitl_workflow.run_client import start_run, view_run
 from hitl_workflow.swap_points import ModelNotSetUp
 from tests.workflow_harness import (
@@ -52,10 +59,16 @@ async def test_an_accept_calls_the_action_once_and_closes_with_the_receipt(
         view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
 
     assert action.calls == 1
-    assert view.outcome is Outcome.ACTION_DONE
-    assert view.person_decision is None
-    assert view.action_receipt is not None
-    assert view.action_receipt.idempotency_key == f"action-{request_id}"
+    assert view == RunView(
+        request_id=request_id,
+        stage=Stage.CLOSED,
+        model_decision=ModelDecision(ModelRoute.ACCEPT, "As the policy says."),
+        person_decision=None,
+        outcome=Outcome.ACTION_DONE,
+        action_receipt=ActionReceipt(
+            reference="receipt-1", idempotency_key=f"action-{request_id}"
+        ),
+    )
 
 
 async def test_an_ask_a_person_waits_and_does_not_call_the_action(

@@ -12,6 +12,7 @@ from temporalio.service import RPCError, RPCStatusCode
 from temporalio.testing import WorkflowEnvironment
 
 from hitl_workflow.request_types import (
+    ActionReceipt,
     Outcome,
     PersonDecision,
     PersonVerdict,
@@ -55,7 +56,9 @@ async def test_a_persons_accept_is_recorded_and_calls_the_action_once(
     assert action.calls == 1
     assert view.person_decision == ACCEPT
     assert view.outcome is Outcome.ACTION_DONE
-    assert view.action_receipt is not None
+    assert view.action_receipt == ActionReceipt(
+        reference="receipt-1", idempotency_key=f"action-{request_id}"
+    )
 
 
 async def test_a_persons_decline_is_recorded_and_closes_without_the_action(

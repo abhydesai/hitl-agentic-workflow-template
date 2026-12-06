@@ -64,12 +64,14 @@ async def test_a_run_keeps_its_policy_and_time_limit_after_both_change(
         person_time_limit_seconds=load_settings(environ).person_time_limit_seconds,
     )
     model = MadeUpModel(answer("ask_person"), errors=[RuntimeError("down")])
+    request_id = run_input.request.request_id
     async with running_worker(environment, model, MadeUpAction()) as settings:
         await start_run(environment.client, settings, run_input)
         policy_file["text"] = "A new policy."
         environ["HITL_PERSON_TIME_LIMIT_SECONDS"] = "259200"
+        await wait_for_stage(environment.client, request_id, Stage.WAITING_FOR_PERSON)
         await environment.sleep(timedelta(minutes=5))
-        result = await handle_for(environment.client, run_input).result()
+        view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
 
     assert model.policies_seen == ["The policy at the start."] * 2
-    assert result.outcome is Outcome.EXPIRED
+    assert view.outcome is Outcome.EXPIRED
