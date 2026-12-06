@@ -15,8 +15,17 @@ It is a template, not a finished product. It builds the least that makes the sys
 work, puts each part that differs between uses behind a swap point, and lists what it
 leaves out and where each would attach.
 
-The code is not built yet. `docs/work/build-the-template.md` holds the steps, and this
-file gets the commands to set the project up and run it when they exist.
+The checks and the CI workflow are set up, and the code is not built yet.
+`docs/work/build-the-template.md` holds the steps, and this file gets the commands to
+set the project up and run it when they exist.
+
+## Change the template
+
+`uv sync` installs the tools, and `uv run lefthook install` sets up the pre-commit
+hook. `npm run check` runs the formatter check, the linter, the type checker, the
+secrets scan and the tests. It needs Node.js and
+[gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
+work in the repo.
 
 ## How it works
 

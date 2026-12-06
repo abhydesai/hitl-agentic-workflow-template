@@ -1,6 +1,6 @@
 # Build the template
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -71,4 +71,6 @@ Stage 5
 
 ## Notes for the next session
 
-Nothing is built. Start at step 1.
+Step 1 is set up on the branch `set-up-checks-and-ci`, and `npm run check` passes
+there. Its proof is not complete: the `check` job has not run on GitHub, and
+`docs/agents/START.md` is deleted only after it passes. Step 2 follows.

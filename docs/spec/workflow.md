@@ -40,16 +40,37 @@ imported by the steps and the worker, never by the workflow.
 ## Types
 
 ```python
-class ModelRoute(StrEnum): REJECT = "reject"; ACCEPT = "accept"; ASK_PERSON = "ask_person"
-class PersonVerdict(StrEnum): ACCEPT = "accept"; DECLINE = "decline"
-class Stage(StrEnum): DECIDING; WAITING_FOR_PERSON; ACTING; CLOSED
-class Outcome(StrEnum): REJECTED; DECLINED; EXPIRED; ACTION_DONE
+class ModelRoute(StrEnum):
+    REJECT = "reject"
+    ACCEPT = "accept"
+    ASK_PERSON = "ask_person"
+
+
+class PersonVerdict(StrEnum):
+    ACCEPT = "accept"
+    DECLINE = "decline"
+
+
+class Stage(StrEnum):
+    DECIDING
+    WAITING_FOR_PERSON
+    ACTING
+    CLOSED
+
+
+class Outcome(StrEnum):
+    REJECTED
+    DECLINED
+    EXPIRED
+    ACTION_DONE
+
 
 @dataclass(frozen=True)
 class Request:
-    request_id: str                 # given by the caller, one per request
-    text: str                       # what the model reads
+    request_id: str  # given by the caller, one per request
+    text: str  # what the model reads
     action_payload: dict[str, Any]  # what the action reads; JSON values only
+
 
 @dataclass(frozen=True)
 class RunInput:
@@ -57,14 +78,24 @@ class RunInput:
     policy_text: str
     person_time_limit_seconds: int
 
-@dataclass(frozen=True)
-class ModelDecision: route: ModelRoute; reason: str
 
 @dataclass(frozen=True)
-class PersonDecision: verdict: PersonVerdict; decided_by: str
+class ModelDecision:
+    route: ModelRoute
+    reason: str
+
 
 @dataclass(frozen=True)
-class ActionReceipt: reference: str; idempotency_key: str
+class PersonDecision:
+    verdict: PersonVerdict
+    decided_by: str
+
+
+@dataclass(frozen=True)
+class ActionReceipt:
+    reference: str
+    idempotency_key: str
+
 
 @dataclass(frozen=True)
 class RunView:
@@ -87,10 +118,12 @@ class DecisionModel(Protocol):
         self, *, request_id: str, request_text: str, policy_text: str
     ) -> ModelDecision: ...
 
+
 class OutsideAction(Protocol):
     async def perform(
         self, *, request_id: str, idempotency_key: str, payload: dict[str, Any]
     ) -> ActionReceipt: ...
+
 
 @dataclass(frozen=True)
 class UseCase:
@@ -98,8 +131,11 @@ class UseCase:
     fixed_answers: Mapping[str, ModelDecision]  # by request text
     outside_action: OutsideAction
 
-class ModelNotSetUp(Exception): ...   # the step is not tried again
-class ActionRefused(Exception): ...   # the step is not tried again
+
+class ModelNotSetUp(Exception): ...  # the step is not tried again
+
+
+class ActionRefused(Exception): ...  # the step is not tried again
 ```
 
 An `OutsideAction` must hold this: a repeat of a key with the same payload returns the

@@ -1,0 +1,25 @@
+[project]
+name = "hitl-agentic-workflow-template"
+version = "0.0.0"
+description = "A small project to start from when a language model decides what happens to a request and a person signs off on some of them, on Temporal."
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]
+
+[tool.ruff]
+line-length = 90
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=hitl_workflow --cov-report=term-missing --cov-fail-under=80"
