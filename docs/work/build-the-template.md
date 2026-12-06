@@ -1,6 +1,6 @@
 # Build the template
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -19,7 +19,7 @@ review before its merge.
 
 Stage 1
 
-- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+- [x] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
       only, with the agent hooks for Claude Code. The frontend tools and Playwright
       are left out, in the commands and in CI, and `check:quick` runs the same as
       `check`. Proof: `npm run check` passes on a placeholder module and test, and the
@@ -71,4 +71,4 @@ Stage 5
 
 ## Notes for the next session
 
-Nothing is built. Start at step 1.
+Step 1 is built. Start at step 2.
