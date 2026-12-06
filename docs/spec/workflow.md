@@ -145,6 +145,11 @@ first receipt and does nothing more, and a key used again with another payload r
 A `DecisionModel` returns one of the three routes or raises. It never turns a failure
 into an accept.
 
+A model that answers in text is asked for a JSON object, which `read_model_answer`
+reads: `route`, one of `reject`, `accept` and `ask_person`, and `reason`, a text that
+is not empty. Any other answer becomes an ask-a-person whose reason says so and shows
+the first 200 characters of the answer.
+
 ## Functions
 
 ```python
