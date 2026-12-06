@@ -337,24 +337,50 @@ Stop around the action:
 
 The switch is read only by the example's ledger. The workflow knows nothing of it.
 
-## To verify before the workflow is written
+## Checked against temporalio 1.37.0
 
-Temporal's documentation was read on December 5, 2026, and did not settle these. A
-short test settles each one, and the answer is written here in its place.
+Temporal's documentation, read on December 5, 2026, did not settle these points. On
+December 6 a short program settled each one against `temporalio` 1.37.0, in the
+test environment that skips time and on the full local server.
 
-- The keyword of the time limit on `workflow.wait_condition`, and what it raises when
-  the limit passes.
-- The Python spelling of the "Reject Duplicate" policy for a workflow id, and the error
-  a second start gets.
-- Whether the test environments download a server on first use. If they do, CI installs
-  or caches it in a step of its own before the tests.
-- When the test environment that skips time moves time forward: rule 9 needs it to
-  skip, and rule 18 needs the wait not to expire.
-- That Temporal's default converter carries the frozen dataclasses with `StrEnum`,
-  `X | None`, a nested dataclass and `dict[str, Any]` unchanged. If not, the enums
-  become plain strings.
-- Whether a method of a class can be registered as a step, and how the workflow names
-  it.
-- What a client gets for a refused update and for an update to a closed run, and
-  whether an update's handler can be a plain `def`.
-- That a step whose worker was killed is run again after its time limit.
+- The time limit on `workflow.wait_condition` is the keyword `timeout`, a `timedelta`
+  or a number of seconds. When it passes, the call raises `asyncio.TimeoutError`,
+  which is the built-in `TimeoutError`.
+- The policy is `id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE` on
+  `start_workflow`, from `temporalio.common`. A second start of a closed run's id
+  raises `WorkflowAlreadyStartedError` from `temporalio.exceptions`, and so does a
+  second start of a running run's id, with no further option.
+- Both test environments download a server on first use, into the system's temporary
+  folder, and use that copy from then on. The environment that skips time takes a test
+  server of 66 MB, and the full local server takes the `temporal` tool, 121 MB. So the
+  CI workflow downloads the test server in a step of its own, before the tests, from
+  the change that adds the first workflow test.
+- The environment that skips time moves time forward only while a test awaits a run's
+  result, or calls the environment's `sleep`. So rule 9's test awaits the result, and a
+  run waiting for 72 hours expires at once. Rule 18's test sends the accept before it
+  awaits the result, so the wait does not expire. That test runs the worker it
+  replaces with `max_cached_workflows=0`. With the default cache, the server kept the
+  run for the stopped worker and did not give it to the new one within 45 seconds.
+- The default converter carries the frozen dataclasses unchanged, in the default
+  sandbox: a `StrEnum` field comes back as the enum, a nested dataclass as the
+  dataclass, `None` as `None`, and a list inside `dict[str, Any]` as a list. This holds
+  for the run's input, a step's result, an update's argument and a query's answer.
+- A method of a class is registered as a step: the class carries
+  `@activity.defn(name="decide_on_request")` on the method, and the worker is given
+  the bound method of an instance. The workflow calls it with
+  `workflow.execute_activity_method(RequestActivities.decide_on_request, ...)`. A
+  function registered under the same name replaces it in a test.
+- An update's handler and its validator can both be a plain `def`. An update the
+  validator refuses raises `WorkflowUpdateFailedError` from `temporalio.client`, whose
+  cause is an `ApplicationError` with the validator's message, and the run is
+  unchanged. An update to a closed run raises `RPCError` from `temporalio.service`
+  with the status `NOT_FOUND`, and never reaches the validator. So of rule 10's four
+  cases, a decision after the run expired or on a run the model closed gets
+  `RPCError`, and the other two get `WorkflowUpdateFailedError` while the run is open.
+- A step whose worker process was killed runs again after its time limit. With a limit
+  of 5 seconds and a pause of 1 second between tries, the second try began 6 seconds
+  after the first, on the other worker. So in the demonstration the action runs again
+  up to 30 seconds after the worker starts again.
+
+Found on the way: a query needs a running worker to answer it. With no worker, it
+fails with `RPCError` after its time limit. So `status` needs the worker running.
