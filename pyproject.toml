@@ -5,7 +5,9 @@ description = "A small project to start from when a language model decides what 
 requires-python = ">=3.12"
 readme = "README.md"
 license = "MIT"
-dependencies = []
+dependencies = [
+    "temporalio==1.37.0",
+]
 
 [dependency-groups]
 dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]
