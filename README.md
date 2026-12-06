@@ -146,6 +146,25 @@ Stop around the action:
    `http://localhost:8233` shows the action step with two tries and the model step
    with one.
 
+## What was run
+
+Both walk-throughs were run on December 6, 2026, as written above, with the `temporal`
+tool 1.10.1 and the stand-in model, from an empty `.local/` folder each time.
+
+| Walk-through | Request | Calls of the model | Payments | Tries of the action step |
+|---|---|---|---|---|
+| Stop during the wait | `refund-1003` | 1 | 1 | 1 |
+| Stop around the action | `refund-1002` | 1 | 1 | 2 |
+
+Each run closed as `action_done` with one call of the model and one payment, after its
+processes had stopped in the middle of it. In the second, the action step ran twice
+and the ledger returned the first receipt for the repeated key, so the payment was
+made once.
+
+The processes were stopped with SIGTERM, not Ctrl-C, because the commands ran from a
+script. The tries come from the run's history, `temporal workflow show -w
+request-refund-1002`.
+
 ## Put in a use case of your own
 
 A use case is three things, put together in a `UseCase` from
