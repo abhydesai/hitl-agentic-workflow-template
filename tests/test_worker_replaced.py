@@ -3,8 +3,15 @@
 import pytest
 from temporalio.testing import WorkflowEnvironment
 
-from hitl_workflow.request_types import Outcome, PersonDecision, PersonVerdict, Stage
-from hitl_workflow.run_client import start_run, submit_person_decision
+from hitl_workflow.request_types import (
+    ModelDecision,
+    ModelRoute,
+    Outcome,
+    PersonDecision,
+    PersonVerdict,
+    Stage,
+)
+from hitl_workflow.run_client import start_run, submit_person_decision, view_run
 from tests.workflow_harness import (
     MadeUpAction,
     MadeUpModel,
@@ -29,10 +36,13 @@ async def test_a_worker_replaced_during_the_wait_calls_the_model_and_action_once
         await start_run(environment.client, settings, run_input)
         await wait_for_stage(environment.client, request_id, Stage.WAITING_FOR_PERSON)
     async with running_worker(environment, model, action, settings):
+        waiting = await view_run(environment.client, request_id)
         accept = PersonDecision(PersonVerdict.ACCEPT, decided_by="sam")
         await submit_person_decision(environment.client, request_id, accept)
         view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
 
+    assert waiting.stage is Stage.WAITING_FOR_PERSON
+    assert waiting.model_decision == ModelDecision(ModelRoute.ASK_PERSON, "Unclear.")
     assert model.calls == 1
     assert action.calls == 1
     assert view.outcome is Outcome.ACTION_DONE
