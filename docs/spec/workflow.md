@@ -218,7 +218,7 @@ Each is an environment variable with a default.
 | `OPENAI_API_KEY` | none | Read by the OpenAI SDK. Needed only for `openai` |
 | `OPENAI_BASE_URL` | none | Read by the OpenAI SDK, to reach another server with the same interface |
 | `HITL_LOCAL_FOLDER` | `.local` | Where the stand-ins keep their files |
-| `HITL_STOP_AFTER_PAYMENT_FOR` | none | A request id. Used only by the demonstration |
+| `HITL_STOP_AFTER_PAYMENT_FOR` | none | A request id. Read by the refund example, not by `settings.py`. Used only by the demonstration |
 
 ## The steps' time limits and retries
 

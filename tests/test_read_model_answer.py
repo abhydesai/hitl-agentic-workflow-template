@@ -29,6 +29,7 @@ def test_an_answer_with_one_of_the_three_routes_and_a_reason_is_read_as_given(
         '{"route": "accept", "reason": "  "}',
         '{"route": "accept", "reason": 7}',
         '{"route": null, "reason": "fine"}',
+        '{"route": "reject", "route": "accept", "reason": "unclear"}',
     ],
 )
 def test_an_answer_that_is_not_one_of_the_three_with_a_reason_asks_a_person(
@@ -40,7 +41,8 @@ def test_an_answer_that_is_not_one_of_the_three_with_a_reason_asks_a_person(
     assert "did not give one of reject, accept, ask_person" in decision.reason
 
 
-def test_the_reason_for_an_unusable_answer_shows_only_the_start_of_it() -> None:
-    decision = read_model_answer("x" * 5000)
+def test_the_reason_for_an_unusable_answer_shows_its_first_200_characters() -> None:
+    decision = read_model_answer("1" * 200 + "2" * 5000)
 
-    assert len(decision.reason) < 400
+    assert "1" * 200 in decision.reason
+    assert "2" not in decision.reason
