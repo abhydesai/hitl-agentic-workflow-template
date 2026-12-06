@@ -367,20 +367,24 @@ test environment that skips time and on the full local server.
   for the run's input, a step's result, an update's argument and a query's answer.
 - A method of a class is registered as a step: the class carries
   `@activity.defn(name="decide_on_request")` on the method, and the worker is given
-  the bound method of an instance. The workflow calls it with
-  `workflow.execute_activity_method(RequestActivities.decide_on_request, ...)`. A
-  function registered under the same name replaces it in a test.
+  the bound method of an instance. The workflow does not import the class, so it calls
+  the step by its name, `workflow.execute_activity("decide_on_request", ...,
+  result_type=ModelDecision)`, and the result comes back as the dataclass with its
+  enum. A function registered under the same name replaces it in a test.
 - An update's handler and its validator can both be a plain `def`. An update the
   validator refuses raises `WorkflowUpdateFailedError` from `temporalio.client`, whose
   cause is an `ApplicationError` with the validator's message, and the run is
   unchanged. An update to a closed run raises `RPCError` from `temporalio.service`
-  with the status `NOT_FOUND`, and never reaches the validator. So of rule 10's four
-  cases, a decision after the run expired or on a run the model closed gets
-  `RPCError`, and the other two get `WorkflowUpdateFailedError` while the run is open.
+  with the status `NOT_FOUND`, and never reaches the validator. So in rule 10 the
+  error depends on whether the run is still open: a decision before the model has
+  answered, or after a first accept while the action runs, gets
+  `WorkflowUpdateFailedError`. A decision after a decline, after the run expired or on
+  a run the model closed gets `RPCError`.
 - A step whose worker process was killed runs again after its time limit. With a limit
   of 5 seconds and a pause of 1 second between tries, the second try began 6 seconds
   after the first, on the other worker. So in the demonstration the action runs again
-  up to 30 seconds after the worker starts again.
+  once 30 seconds have passed since its first try began, plus the pause before the next
+  try, and not as soon as the worker starts again.
 
 Found on the way: a query needs a running worker to answer it. With no worker, it
 fails with `RPCError` after its time limit. So `status` needs the worker running.
