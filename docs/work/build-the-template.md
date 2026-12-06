@@ -51,11 +51,11 @@ Stage 4
 
 Stage 5
 
-- [ ] 8. `refund_example/`: the policy, the three sample requests, the fixed answers,
+- [x] 8. `refund_example/`: the policy, the three sample requests, the fixed answers,
       `local_payment_ledger.py` with its switch, and `use_case.py`. Proof: rules 14
       and 15, and each sample request reaches the outcome its row of the policy table
       gives.
-- [ ] 9. `run_worker.py`, `command_line.py` and `refund_example/__main__.py`. Proof:
+- [x] 9. `run_worker.py`, `command_line.py` and `refund_example/__main__.py`. Proof:
       rule 19, and rule 20.
 - [ ] 10. `openai_decision_model.py`. Proof: rule 23, for a usable answer, an answer
       that is not one of the three, and a missing key raising `ModelNotSetUp`.
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 to 7 are built. Start at step 8.
+Steps 1 to 9 are built. Start at step 10.

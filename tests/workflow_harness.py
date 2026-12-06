@@ -25,6 +25,7 @@ from hitl_workflow.request_types import (
 from hitl_workflow.request_workflow import RequestWorkflow
 from hitl_workflow.run_client import view_run, workflow_id_for
 from hitl_workflow.settings import Settings, load_settings
+from hitl_workflow.swap_points import ActionRefused, DecisionModel, OutsideAction
 
 SEVENTY_TWO_HOURS = 72 * 60 * 60
 
@@ -58,13 +59,17 @@ class MadeUpModel:
 
 @dataclass
 class MadeUpAction:
-    """Counts its calls and keeps one effect per key, as an outside system must."""
+    """Counts its calls and keeps one effect per key, as an outside system must.
+
+    A key used again with another payload raises `ActionRefused`.
+    """
 
     hold: asyncio.Event | None = None
     errors: list[Exception] = field(default_factory=list)  # raised before the effect
     errors_after_effect: list[Exception] = field(default_factory=list)
     calls: int = 0
     effects: dict[str, ActionReceipt] = field(default_factory=dict)
+    payloads: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     async def perform(
         self, *, request_id: str, idempotency_key: str, payload: dict[str, Any]
@@ -74,6 +79,10 @@ class MadeUpAction:
             await self.hold.wait()
         if self.errors:
             raise self.errors.pop(0)
+        if self.payloads.setdefault(idempotency_key, payload) != payload:
+            raise ActionRefused(
+                f"The key {idempotency_key} was used with another payload"
+            )
         receipt = self.effects.setdefault(
             idempotency_key,
             ActionReceipt(
@@ -101,8 +110,8 @@ def new_run_input(time_limit_seconds: int = SEVENTY_TWO_HOURS) -> RunInput:
 @asynccontextmanager
 async def running_worker(
     environment: WorkflowEnvironment,
-    model: MadeUpModel,
-    action: MadeUpAction,
+    model: DecisionModel,
+    action: OutsideAction,
     settings: Settings | None = None,
     max_cached_workflows: int = 1000,
 ) -> AsyncGenerator[Settings]:

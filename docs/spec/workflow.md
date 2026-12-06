@@ -193,13 +193,21 @@ def load_settings(environ: Mapping[str, str]) -> Settings
 def build_decision_model(settings: Settings, use_case: UseCase) -> DecisionModel
 async def run_worker(settings: Settings, use_case: UseCase) -> None
 def run_command(arguments: Sequence[str], use_case: UseCase) -> int
+def read_request_file(path: Path) -> Request  # request_id, text and action_payload
 
 # refund_example/
 def build_use_case(settings: Settings) -> UseCase
 class LocalPaymentLedger:  # OutsideAction
-    def __init__(self, ledger_file: Path) -> None
+    def __init__(
+        self, ledger_file: Path, stop_after_payment_for: str | None = None
+    ) -> None
     def payments_for(self, idempotency_key: str) -> int
 ```
+
+The commands are `worker`, `start <request file>`, `decide <request id> accept|decline
+--by <name>` and `status <request id>`. `decide` and `status` print the run's view as
+JSON. A command the server refuses, or a read with no worker running, prints the error
+and returns 1.
 
 The two steps are registered under the names `decide_on_request` and `perform_action`,
 so a test can put another function under the same name.
