@@ -58,10 +58,13 @@ class MadeUpModel:
 
 @dataclass
 class MadeUpAction:
-    """Counts its calls and returns a receipt for the key."""
+    """Counts its calls and keeps one effect per key, as an outside system must."""
 
     hold: asyncio.Event | None = None
+    errors: list[Exception] = field(default_factory=list)  # raised before the effect
+    errors_after_effect: list[Exception] = field(default_factory=list)
     calls: int = 0
+    effects: dict[str, ActionReceipt] = field(default_factory=dict)
 
     async def perform(
         self, *, request_id: str, idempotency_key: str, payload: dict[str, Any]
@@ -69,7 +72,18 @@ class MadeUpAction:
         self.calls += 1
         if self.hold is not None:
             await self.hold.wait()
-        return ActionReceipt(reference="receipt-1", idempotency_key=idempotency_key)
+        if self.errors:
+            raise self.errors.pop(0)
+        receipt = self.effects.setdefault(
+            idempotency_key,
+            ActionReceipt(
+                reference=f"receipt-{len(self.effects) + 1}",
+                idempotency_key=idempotency_key,
+            ),
+        )
+        if self.errors_after_effect:
+            raise self.errors_after_effect.pop(0)
+        return receipt
 
 
 def new_run_input(time_limit_seconds: int = SEVENTY_TWO_HOURS) -> RunInput:
@@ -86,16 +100,26 @@ def new_run_input(time_limit_seconds: int = SEVENTY_TWO_HOURS) -> RunInput:
 
 @asynccontextmanager
 async def running_worker(
-    environment: WorkflowEnvironment, model: MadeUpModel, action: MadeUpAction
+    environment: WorkflowEnvironment,
+    model: MadeUpModel,
+    action: MadeUpAction,
+    settings: Settings | None = None,
+    max_cached_workflows: int = 1000,
 ) -> AsyncGenerator[Settings]:
-    """Run a worker on a task queue of its own, and give the settings that reach it."""
-    settings = load_settings({"HITL_TASK_QUEUE": f"q-{uuid4()}"})
+    """Run a worker, on a new task queue unless settings are given, and give them.
+
+    A worker that a test stops and replaces keeps no runs in its cache
+    (`max_cached_workflows=0`); otherwise the server holds a run for it.
+    """
+    if settings is None:
+        settings = load_settings({"HITL_TASK_QUEUE": f"q-{uuid4()}"})
     steps = RequestActivities(model, action)
     async with Worker(
         environment.client,
         task_queue=settings.task_queue,
         workflows=[RequestWorkflow],
         activities=[steps.decide_on_request, steps.perform_action],
+        max_cached_workflows=max_cached_workflows,
     ):
         yield settings
 

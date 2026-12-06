@@ -12,6 +12,7 @@ from temporalio.service import RPCError, RPCStatusCode
 from temporalio.testing import WorkflowEnvironment
 
 from hitl_workflow.request_types import (
+    ActionReceipt,
     Outcome,
     PersonDecision,
     PersonVerdict,
@@ -52,10 +53,13 @@ async def test_a_persons_accept_is_recorded_and_calls_the_action_once(
         view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
 
     assert returned.person_decision == ACCEPT
+    assert returned.stage is Stage.ACTING
     assert action.calls == 1
     assert view.person_decision == ACCEPT
     assert view.outcome is Outcome.ACTION_DONE
-    assert view.action_receipt is not None
+    assert view.action_receipt == ActionReceipt(
+        reference="receipt-1", idempotency_key=f"action-{request_id}"
+    )
 
 
 async def test_a_persons_decline_is_recorded_and_closes_without_the_action(
@@ -67,9 +71,10 @@ async def test_a_persons_decline_is_recorded_and_closes_without_the_action(
     async with running_worker(environment, _asks_a_person(), action) as settings:
         await start_run(environment.client, settings, run_input)
         await wait_for_stage(environment.client, request_id, Stage.WAITING_FOR_PERSON)
-        await submit_person_decision(environment.client, request_id, DECLINE)
+        returned = await submit_person_decision(environment.client, request_id, DECLINE)
         view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
 
+    assert returned == view
     assert action.calls == 0
     assert view.person_decision == DECLINE
     assert view.outcome is Outcome.DECLINED
@@ -137,6 +142,31 @@ async def test_a_second_decision_while_the_action_runs_is_refused(
     assert view.person_decision == ACCEPT
     assert view.outcome is Outcome.ACTION_DONE
     assert action.calls == 1
+
+
+async def test_a_decision_sent_after_the_time_limit_while_no_worker_ran_is_refused(
+    environment: WorkflowEnvironment,
+) -> None:
+    action = MadeUpAction()
+    run_input = new_run_input(time_limit_seconds=2)
+    request_id = run_input.request.request_id
+    async with running_worker(
+        environment, _asks_a_person(), action, max_cached_workflows=0
+    ) as settings:
+        await start_run(environment.client, settings, run_input)
+        await wait_for_stage(environment.client, request_id, Stage.WAITING_FOR_PERSON)
+    await asyncio.sleep(3)
+    late = asyncio.create_task(
+        submit_person_decision(environment.client, request_id, ACCEPT)
+    )
+    async with running_worker(environment, _asks_a_person(), action, settings):
+        with pytest.raises(WorkflowUpdateFailedError):
+            await late
+        view = await wait_for_stage(environment.client, request_id, Stage.CLOSED)
+
+    assert view.outcome is Outcome.EXPIRED
+    assert view.person_decision is None
+    assert action.calls == 0
 
 
 @pytest.mark.parametrize("model_answer", ["ask_person", "reject"])

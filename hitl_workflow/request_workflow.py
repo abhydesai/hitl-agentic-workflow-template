@@ -1,6 +1,6 @@
 """The workflow: the model's decision, the wait for a person, and the action."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
@@ -37,6 +37,7 @@ class RequestWorkflow:
         self._person_decision: PersonDecision | None = None
         self._outcome: Outcome | None = None
         self._receipt: ActionReceipt | None = None
+        self._wait_ends_at: datetime | None = None
 
     @workflow.run
     async def run(self, run_input: RunInput) -> RunView:
@@ -53,9 +54,11 @@ class RequestWorkflow:
         if decision.route is ModelRoute.REJECT:
             return self._close(Outcome.REJECTED)
         if decision.route is ModelRoute.ASK_PERSON:
-            outcome = await self._wait_for_person(run_input.person_time_limit_seconds)
-            if outcome is not None:
-                return self._close(outcome)
+            decided = await self._wait_for_person(run_input.person_time_limit_seconds)
+            if not decided:
+                return self._close(Outcome.EXPIRED)
+            if self._stage is Stage.CLOSED:
+                return self.view()
         self._stage = Stage.ACTING
         self._receipt = await workflow.execute_activity(
             "perform_action",
@@ -66,34 +69,41 @@ class RequestWorkflow:
         )
         return self._close(Outcome.ACTION_DONE)
 
-    async def _wait_for_person(self, time_limit_seconds: int) -> Outcome | None:
-        """Wait for an accept, which returns None, or close as declined or expired."""
+    async def _wait_for_person(self, time_limit_seconds: int) -> bool:
+        """Wait for a person's decision; False when the time limit passes first."""
         self._stage = Stage.WAITING_FOR_PERSON
+        self._wait_ends_at = workflow.now() + timedelta(seconds=time_limit_seconds)
         try:
             await workflow.wait_condition(
                 lambda: self._person_decision is not None, timeout=time_limit_seconds
             )
         except TimeoutError:
-            return Outcome.EXPIRED
-        assert self._person_decision is not None
-        if self._person_decision.verdict is PersonVerdict.DECLINE:
-            return Outcome.DECLINED
-        return None
+            return False
+        return True
 
     @workflow.update
     def submit_person_decision(self, decision: PersonDecision) -> RunView:
-        """Record a person's decision; the validator refuses it unless the run waits."""
+        """Record a person's decision and move the run to the stage it leads to."""
         self._person_decision = decision
+        if decision.verdict is PersonVerdict.DECLINE:
+            return self._close(Outcome.DECLINED)
+        self._stage = Stage.ACTING
         return self.view()
 
     @submit_person_decision.validator
     def validate_person_decision(self, decision: PersonDecision) -> None:
-        """Refuse a decision before the model has answered, or once one is taken."""
-        if self._stage is not Stage.WAITING_FOR_PERSON or self._person_decision:
+        """Refuse a decision unless the run waits and its time limit has not passed.
+
+        A worker that was down when the limit passed sees the decision before the
+        timer, so the limit is checked here as well.
+        """
+        if self._stage is not Stage.WAITING_FOR_PERSON:
             raise ValueError(
                 f"The run is not waiting for a person's decision. Its stage is "
                 f"{self._stage.value}."
             )
+        if self._wait_ends_at is not None and workflow.now() >= self._wait_ends_at:
+            raise ValueError("The time limit for a person's decision has passed.")
 
     @workflow.query
     def view(self) -> RunView:
