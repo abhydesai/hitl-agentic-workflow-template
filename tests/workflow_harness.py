@@ -25,7 +25,7 @@ from hitl_workflow.request_types import (
 from hitl_workflow.request_workflow import RequestWorkflow
 from hitl_workflow.run_client import view_run, workflow_id_for
 from hitl_workflow.settings import Settings, load_settings
-from hitl_workflow.swap_points import ActionRefused
+from hitl_workflow.swap_points import ActionRefused, DecisionModel, OutsideAction
 
 SEVENTY_TWO_HOURS = 72 * 60 * 60
 
@@ -110,8 +110,8 @@ def new_run_input(time_limit_seconds: int = SEVENTY_TWO_HOURS) -> RunInput:
 @asynccontextmanager
 async def running_worker(
     environment: WorkflowEnvironment,
-    model: MadeUpModel,
-    action: MadeUpAction,
+    model: DecisionModel,
+    action: OutsideAction,
     settings: Settings | None = None,
     max_cached_workflows: int = 1000,
 ) -> AsyncGenerator[Settings]:

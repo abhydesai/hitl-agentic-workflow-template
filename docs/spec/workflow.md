@@ -197,7 +197,9 @@ def run_command(arguments: Sequence[str], use_case: UseCase) -> int
 # refund_example/
 def build_use_case(settings: Settings) -> UseCase
 class LocalPaymentLedger:  # OutsideAction
-    def __init__(self, ledger_file: Path) -> None
+    def __init__(
+        self, ledger_file: Path, stop_after_payment_for: str | None = None
+    ) -> None
     def payments_for(self, idempotency_key: str) -> int
 ```
 

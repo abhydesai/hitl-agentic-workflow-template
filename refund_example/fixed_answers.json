@@ -1,0 +1,14 @@
+{
+  "I ordered a lamp five months ago and it stopped working this week. I would like my 40.00 back.": {
+    "route": "reject",
+    "reason": "The order is older than 90 days."
+  },
+  "My mug from last week's order arrived broken into pieces. It cost 12.50.": {
+    "route": "accept",
+    "reason": "The amount is at most 25.00 and the item arrived damaged."
+  },
+  "I bought a jacket for 180.00 ten days ago and have changed my mind about it.": {
+    "route": "ask_person",
+    "reason": "The amount is above 25.00 and the item is not damaged or missing."
+  }
+}

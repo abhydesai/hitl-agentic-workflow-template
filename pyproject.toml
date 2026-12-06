@@ -32,4 +32,4 @@ max-complexity = 15
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--cov=hitl_workflow --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=hitl_workflow --cov=refund_example --cov-report=term-missing --cov-fail-under=80"

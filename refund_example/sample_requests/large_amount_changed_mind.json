@@ -1,0 +1,5 @@
+{
+  "request_id": "refund-1003",
+  "text": "I bought a jacket for 180.00 ten days ago and have changed my mind about it.",
+  "action_payload": {"order_id": "order-1003", "amount_cents": 18000, "currency": "EUR"}
+}
