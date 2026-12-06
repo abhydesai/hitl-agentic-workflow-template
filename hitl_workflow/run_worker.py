@@ -1,13 +1,15 @@
 """Build the decision model the settings name, and run the worker."""
 
+from openai import AsyncOpenAI, OpenAIError
 from temporalio.worker import Worker
 
 from hitl_workflow.fixed_answer_model import FixedAnswerModel
+from hitl_workflow.openai_decision_model import OpenAIDecisionModel
 from hitl_workflow.request_activities import RequestActivities
 from hitl_workflow.request_workflow import RequestWorkflow
 from hitl_workflow.run_client import connect
 from hitl_workflow.settings import ModelChoice, Settings
-from hitl_workflow.swap_points import DecisionModel, UseCase
+from hitl_workflow.swap_points import DecisionModel, ModelNotSetUp, UseCase
 
 
 def build_decision_model(settings: Settings, use_case: UseCase) -> DecisionModel:
@@ -16,7 +18,15 @@ def build_decision_model(settings: Settings, use_case: UseCase) -> DecisionModel
         return FixedAnswerModel(
             use_case.fixed_answers, settings.local_folder / "model_calls.sqlite"
         )
-    raise NotImplementedError("The openai model is added in build step 10.")
+    if settings.openai_model is None:
+        raise ModelNotSetUp("HITL_OPENAI_MODEL must name a model for HITL_MODEL=openai.")
+    try:
+        # Each try is paid, so the step's three tries are the only ones: no retries
+        # inside the SDK, and a call ends before the step's 120-second limit.
+        client = AsyncOpenAI(max_retries=0, timeout=110)
+    except OpenAIError as error:  # raised for a missing OPENAI_API_KEY
+        raise ModelNotSetUp(str(error)) from error
+    return OpenAIDecisionModel(client, settings.openai_model)
 
 
 async def run_worker(settings: Settings, use_case: UseCase) -> None:

@@ -235,7 +235,8 @@ Each is an environment variable with a default.
 | `decide_on_request` | 120 seconds | At most 3 | `ModelNotSetUp` |
 | `perform_action` | 30 seconds | No limit, with a growing pause | `ActionRefused` |
 
-The model's step is limited because each try is paid. The action's step is safe to
+The model's step is limited because each try is paid. So the OpenAI client makes no
+retries of its own, and ends a call after 110 seconds, inside the step's limit. The action's step is safe to
 repeat, so it goes on through an outage of the outside system.
 
 ## Rules

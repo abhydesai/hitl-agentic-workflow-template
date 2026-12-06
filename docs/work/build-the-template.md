@@ -57,7 +57,7 @@ Stage 5
       gives.
 - [x] 9. `run_worker.py`, `command_line.py` and `refund_example/__main__.py`. Proof:
       rule 19, and rule 20.
-- [ ] 10. `openai_decision_model.py`. Proof: rule 23, for a usable answer, an answer
+- [x] 10. `openai_decision_model.py`. Proof: rule 23, for a usable answer, an answer
       that is not one of the three, and a missing key raising `ModelNotSetUp`.
 
 Stage 6
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 to 9 are built. Start at step 10.
+Steps 1 to 10 are built. Start at step 11.

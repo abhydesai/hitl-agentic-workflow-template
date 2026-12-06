@@ -14,3 +14,4 @@ the same day adds a number, as in `2026-12-04.1`.
   model's answers and a local payment ledger.
 - The commands `worker`, `start`, `decide` and `status`, run with the example as
   `python -m refund_example`.
+- A real model through the OpenAI SDK, chosen with `HITL_MODEL=openai`.
