@@ -6,8 +6,15 @@ no worker to take it.
 
 from collections.abc import AsyncIterator
 
+import pytest
 import pytest_asyncio
 from temporalio.testing import WorkflowEnvironment
+
+
+@pytest.fixture(autouse=True)
+def no_stop_switch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A switch exported for the demonstration would end the test run."""
+    monkeypatch.delenv("HITL_STOP_AFTER_PAYMENT_FOR", raising=False)
 
 
 @pytest_asyncio.fixture

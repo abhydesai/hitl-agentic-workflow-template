@@ -50,14 +50,18 @@ def test_a_used_key_with_another_payload_is_refused_and_adds_no_payment(
 def test_the_switch_stops_the_process_once_after_the_payment_is_written(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    stops: list[int] = []
-    monkeypatch.setattr(local_payment_ledger, "_exit_process", lambda: stops.append(1))
     ledger_file = tmp_path / "ledger.sqlite"
+    paid_at_each_stop: list[int] = []
 
-    _pay(LocalPaymentLedger(ledger_file, stop_after_payment_for="r-1"), PAYLOAD)
-    paid_when_stopped = LocalPaymentLedger(ledger_file).payments_for("action-r-1")
+    def stop() -> None:
+        paid = LocalPaymentLedger(ledger_file).payments_for("action-r-1")
+        paid_at_each_stop.append(paid)
+        raise SystemExit(local_payment_ledger.STOPPED_EXIT_CODE)
+
+    monkeypatch.setattr(local_payment_ledger, "_exit_process", stop)
+    with pytest.raises(SystemExit):
+        _pay(LocalPaymentLedger(ledger_file, stop_after_payment_for="r-1"), PAYLOAD)
     _pay(LocalPaymentLedger(ledger_file, stop_after_payment_for="r-1"), PAYLOAD)
     _pay(LocalPaymentLedger(ledger_file, stop_after_payment_for="r-1"), PAYLOAD, "r-2")
 
-    assert stops == [1]
-    assert paid_when_stopped == 1
+    assert paid_at_each_stop == [1]

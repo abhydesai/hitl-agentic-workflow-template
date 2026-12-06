@@ -206,8 +206,8 @@ class LocalPaymentLedger:  # OutsideAction
 
 The commands are `worker`, `start <request file>`, `decide <request id> accept|decline
 --by <name>` and `status <request id>`. `decide` and `status` print the run's view as
-JSON. A command the server refuses, or a read with no worker running, prints the error
-and returns 1.
+JSON. A command with no server to reach, one the server refuses, or a read with no
+worker running prints the error and returns 1.
 
 The two steps are registered under the names `decide_on_request` and `perform_action`,
 so a test can put another function under the same name.

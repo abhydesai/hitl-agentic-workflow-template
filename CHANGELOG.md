@@ -7,3 +7,10 @@ A version is named by its date and is a git tag of the same name. A second versi
 the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
+
+- The workflow and its client: the model's decision, the wait for a person, the action,
+  and the time limit, on Temporal.
+- The refund example in `refund_example/`: a policy, three sample requests, the stand-in
+  model's answers and a local payment ledger.
+- The commands `worker`, `start`, `decide` and `status`, run with the example as
+  `python -m refund_example`.

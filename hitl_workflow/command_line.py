@@ -27,15 +27,20 @@ from hitl_workflow.swap_points import UseCase
 
 
 def run_command(arguments: Sequence[str], use_case: UseCase) -> int:
-    """Run one command; 0 when it worked, 1 when the server refused it or failed."""
+    """Run one command; 0 when it worked, 1 when the server was not reached or refused."""
     parsed = _parser().parse_args(arguments)
     settings = load_settings(os.environ)
-    if parsed.command == "worker":
-        asyncio.run(run_worker(settings, use_case))
-        return 0
     try:
+        if parsed.command == "worker":
+            asyncio.run(run_worker(settings, use_case))
+            return 0
         output = asyncio.run(_run_client_command(parsed, settings, use_case))
-    except (WorkflowAlreadyStartedError, WorkflowUpdateFailedError, RPCError) as error:
+    except (
+        ConnectionError,
+        WorkflowAlreadyStartedError,
+        WorkflowUpdateFailedError,
+        RPCError,
+    ) as error:
         print(f"Error: {_error_message(error)}", file=sys.stderr)
         return 1
     print(output)
