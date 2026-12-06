@@ -15,18 +15,6 @@ It is a template, not a finished product. It builds the least that makes the sys
 work, puts each part that differs between uses behind a swap point, and lists what it
 leaves out and where each would attach.
 
-The checks and the CI workflow are set up, and the code is not built yet.
-`docs/work/build-the-template.md` holds the steps, and this file gets the commands to
-set the project up and run it when they exist.
-
-## Change the template
-
-`uv sync` installs the tools, and `uv run lefthook install` sets up the pre-commit
-hook. `npm run check` runs the formatter check, the linter, the type checker, the
-secrets scan and the tests. It needs Node.js and
-[gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
-work in the repo.
-
 ## How it works
 
 ![The commands, the Temporal server, the worker and the two swap points](docs/images/architecture.svg)
@@ -50,6 +38,137 @@ with a stand-in model that has fixed answers, so it needs no account and no key.
 model is set in configuration.
 
 Each part is described in `docs/SPEC.md`.
+
+## Run the example
+
+It needs [uv](https://docs.astral.sh/uv/) and Temporal's `temporal` tool. On macOS,
+`brew install temporal` installs the tool; on Linux or macOS,
+`curl -sSf https://temporal.download/cli.sh | sh` does too. Then, in the project's
+folder:
+
+```sh
+uv sync
+temporal server start-dev --db-filename .local/temporal.db
+```
+
+The server keeps every run in `.local/temporal.db` and shows them at
+`http://localhost:8233`. It runs until stopped. In a second terminal, start the worker:
+
+```sh
+uv run python -m refund_example worker
+```
+
+In a third terminal, start the three sample requests:
+
+```sh
+for request in refund_example/sample_requests/*.json; do
+  uv run python -m refund_example start "$request"
+done
+```
+
+| Request | The stand-in model's answer | How the run ends |
+|---|---|---|
+| `refund-1001`, a lamp ordered five months ago | Reject | `rejected`, no payment |
+| `refund-1002`, a mug that arrived broken, 12.50 | Accept | `action_done`, one payment |
+| `refund-1003`, a jacket for 180.00, changed mind | Ask a person | Waits for `decide` |
+
+`status` prints a run's state as JSON, and `decide` sends a person's decision to a run
+that waits:
+
+```sh
+uv run python -m refund_example status refund-1003
+uv run python -m refund_example decide refund-1003 accept --by sam
+```
+
+`status` reads the run through the worker, so it fails while no worker runs. `decline`
+in place of `accept` closes the run with no payment. A second `start` for the
+same request, or a second decision, is refused: the command prints the error and
+returns 1.
+
+The stand-ins keep their files in `.local/`: `model_calls.sqlite` records each call of
+the stand-in model, and `payment_ledger.sqlite` holds the payments. Delete the folder
+to start again from nothing.
+
+### A real model
+
+The worker calls a real model through the OpenAI SDK when `HITL_MODEL` is `openai`.
+Copy `.env.example` to `.env`, fill in `OPENAI_API_KEY` and `HITL_OPENAI_MODEL`, and
+start the worker with it:
+
+```sh
+uv run --env-file .env python -m refund_example worker
+```
+
+`OPENAI_BASE_URL` reaches another server that speaks the same interface, such as a
+gateway. Every setting, with its default, is in the settings table of
+`docs/spec/workflow.md`.
+
+## Stop the processes in the middle of a run
+
+Two walk-throughs show that a run goes on after its processes stop.
+
+Stop during the wait:
+
+1. Start the server and the worker as above, and start `large_amount_changed_mind.json`.
+2. Stop the worker and the server with Ctrl-C, then start both again with the same
+   commands.
+3. `status refund-1003` shows the run still at `waiting_for_person`, with the model's
+   decision. Send an accept with `decide`.
+4. The stand-in model was called once for `refund-1003`, and the ledger holds one
+   payment for its key, `action-refund-1003`:
+
+```sh
+sqlite3 .local/model_calls.sqlite "SELECT request_id, COUNT(*) FROM calls GROUP BY 1"
+sqlite3 .local/payment_ledger.sqlite "SELECT idempotency_key FROM payments"
+```
+
+Stop around the action:
+
+1. Stop the worker and the server, delete `.local/`, and start the server again. Start
+   the worker with the switch that makes it exit right after a payment:
+
+   ```sh
+   HITL_STOP_AFTER_PAYMENT_FOR=refund-1002 uv run python -m refund_example worker
+   ```
+
+2. Start `small_amount_item_damaged.json`. The ledger writes the payment and the
+   worker exits before the step returns. The switch works once for that request.
+3. Start the worker again, with or without the switch. Once the step's 30-second time
+   limit has passed, Temporal runs the step again with the same key, and the ledger
+   returns the first payment's receipt.
+4. The ledger holds one payment for `action-refund-1002`, and the run at
+   `http://localhost:8233` shows the action step with two tries and the model step
+   with one.
+
+## Put in a use case of your own
+
+A use case is three things, put together in a `UseCase` from
+`hitl_workflow/swap_points.py`: the policy's text, the stand-in model's fixed answers,
+and the outside action. `refund_example/` is one, and a new one is a folder beside it
+with the same parts:
+
+- A policy, as text the model reads with each request.
+- Fixed answers for the stand-in model, by request text, so the use case runs without
+  a key. With a real model they are not read.
+- A class with the `perform` method of the `OutsideAction` protocol. It does the action
+  once per key: a repeat of a key returns the first receipt and does nothing more. It
+  raises `ActionRefused` when the outside system refuses, and the step is not tried
+  again.
+- A `build_use_case` function and a `__main__.py` that passes the use case to
+  `run_command`, as `refund_example/__main__.py` does.
+- Request files: JSON with `request_id`, `text`, and `action_payload`, the data the
+  action needs.
+
+A different model is a class with the `decide` method of the `DecisionModel` protocol,
+chosen in `build_decision_model` in `hitl_workflow/run_worker.py`.
+
+## Change the template
+
+`uv sync` installs the tools, and `uv run lefthook install` sets up the pre-commit
+hook. `npm run check` runs the formatter check, the linter, the type checker, the
+secrets scan and the tests. It needs Node.js and
+[gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
+work in the repo.
 
 ## What it leaves out
 
