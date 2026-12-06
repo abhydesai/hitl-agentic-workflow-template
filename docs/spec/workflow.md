@@ -394,6 +394,12 @@ test environment that skips time and on the full local server.
   once 30 seconds have passed since its first try began, plus the pause before the next
   try, and not as soon as the worker starts again.
 
+Found while building the workflow's tests: time skips only through the handle that
+`start_workflow` returns. `start_run` returns the run's id, so a test that waits out
+the time limit skips it with the environment's `sleep`. And one environment shared by
+several tests stopped skipping time once a run left by an earlier test, with its
+worker gone, reached its timer. So each workflow test starts an environment of its own.
+
 Found on the way: a query needs a running worker to answer it. With no worker, it
 fails with `RPCError` once its `rpc_timeout` passes, which the probe set to 15
 seconds. So `status` needs the worker running, and `view_run` passes an `rpc_timeout`

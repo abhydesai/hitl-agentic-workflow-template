@@ -44,7 +44,7 @@ Stage 3
 
 Stage 4
 
-- [ ] 6. `request_workflow.py` and `run_client.py`, in the test environment that skips
+- [x] 6. `request_workflow.py` and `run_client.py`, in the test environment that skips
       time, with the CI step that downloads its test server. Proof: rules 1 to 3, 4
       (through the workflow), 5, 7 to 11, 16 and 17.
 - [ ] 7. The restart and the retry. Proof: rules 6, 13 and 18.
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 to 5 are built. Start at step 6.
+Steps 1 to 6 are built. Start at step 7.
