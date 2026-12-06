@@ -39,7 +39,7 @@ Stage 3
       setting with a bad value is refused.
 - [x] 4. `read_model_answer.py` and `fixed_answer_model.py`. Proof: rules 4 (the
       reading) and 22.
-- [ ] 5. `request_activities.py`. Proof: rule 12, with a made-up model and a made-up
+- [x] 5. `request_activities.py`. Proof: rule 12, with a made-up model and a made-up
       action.
 
 Stage 4
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 to 4 are built. Start at step 5.
+Steps 1 to 5 are built. Start at step 6.

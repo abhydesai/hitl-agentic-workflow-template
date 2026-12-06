@@ -166,6 +166,7 @@ class OpenAIDecisionModel:  # DecisionModel
     def __init__(self, client: AsyncOpenAI, model_name: str) -> None
 
 # request_activities.py
+def idempotency_key_for(request_id: str) -> str      # "action-<request_id>"
 class RequestActivities:
     def __init__(self, model: DecisionModel, action: OutsideAction) -> None
     async def decide_on_request(self, run_input: RunInput) -> ModelDecision
@@ -180,7 +181,6 @@ class RequestWorkflow:
 
 # run_client.py
 def workflow_id_for(request_id: str) -> str          # "request-<request_id>"
-def idempotency_key_for(request_id: str) -> str      # "action-<request_id>"
 async def connect(settings: Settings) -> Client
 async def start_run(client: Client, settings: Settings, run_input: RunInput) -> str
 async def submit_person_decision(
