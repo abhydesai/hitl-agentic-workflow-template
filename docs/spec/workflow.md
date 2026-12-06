@@ -260,8 +260,8 @@ The person's decision
 9. With no decision before the time limit, the run closes as `expired`. The action is
    not called. The test skips the 72 hours.
 10. A decision is refused, and changes nothing, in four cases: before the model has
-    answered, after a first decision, after the time limit passed, also when no worker
-    ran at that moment to close the run, and on a run the model closed itself.
+    answered, after a first decision, after the run expired, and on a run the model
+    closed itself.
 11. `view` gives the stage, both decisions, the outcome and the receipt at each point
     of rules 1 to 3 and 7 to 9, and changes nothing.
 
@@ -387,9 +387,7 @@ test environment that skips time and on the full local server.
   error depends on whether the run is still open: a decision before the model has
   answered, or after a first accept while the action runs, gets
   `WorkflowUpdateFailedError`. A decision after a decline, after the run expired or on
-  a run the model closed gets `RPCError`. A decision that reaches a worker after the
-  time limit, because no worker ran when it passed, is seen before the timer, so the
-  validator checks the limit too and it gets `WorkflowUpdateFailedError`.
+  a run the model closed gets `RPCError`.
 - A step whose worker process was killed runs again after its time limit. With a limit
   of 5 seconds and a pause of 1 second between tries, the second try began 6 seconds
   after the first, on the other worker. So in the demonstration the action runs again
