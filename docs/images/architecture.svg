@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600"
+     role="img" aria-labelledby="title desc">
+  <title id="title">The commands, the Temporal server, the worker and the two swap points</title>
+  <desc id="desc">Three commands reach the Temporal server: start, decide and status. The
+    server keeps each run's history and timer in a file and hands work to the worker. The
+    worker runs the workflow, which has two recorded steps. The first step asks the
+    decision model, and the second performs the action on the outside system. The
+    decision model and the outside action are swap points.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+            markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+             fill: #111827; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .name { font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .what { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .label { font-size: 12px; fill: #4b5563; }
+      .group { font-size: 13px; font-weight: 600; fill: #4b5563; }
+      .box { fill: #ffffff; stroke: #1f2937; stroke-width: 1.5; }
+      .flow { stroke: #1f2937; stroke-width: 1.5; fill: none; }
+      .engine { fill: #fff7ed; stroke: #ea580c; stroke-width: 1.5; }
+      .swap { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.2; }
+      .swap-name { font-size: 13px; font-weight: 600; fill: #3730a3; text-anchor: middle; }
+      .swap-what { font-size: 12px; fill: #3730a3; text-anchor: middle; }
+      .swap-link { stroke: #6366f1; stroke-width: 1.2; stroke-dasharray: 3 3; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="960" height="600" fill="#ffffff"/>
+
+  <!-- The commands -->
+  <text class="group" x="30" y="40">Commands</text>
+  <rect class="box" x="30" y="56" width="200" height="64" rx="8"/>
+  <text class="name mono" x="130" y="84">start</text>
+  <text class="what" x="130" y="103">a request starts a run</text>
+
+  <rect class="box" x="30" y="150" width="200" height="64" rx="8"/>
+  <text class="name mono" x="130" y="178">decide</text>
+  <text class="what" x="130" y="197">a person accepts or declines</text>
+
+  <rect class="box" x="30" y="244" width="200" height="64" rx="8"/>
+  <text class="name mono" x="130" y="272">status</text>
+  <text class="what" x="130" y="291">read a run's state</text>
+
+  <line class="flow" x1="230" y1="88" x2="318" y2="150" marker-end="url(#arrow)"/>
+  <line class="flow" x1="230" y1="182" x2="318" y2="182" marker-end="url(#arrow)"/>
+  <line class="flow" x1="230" y1="276" x2="318" y2="214" marker-end="url(#arrow)"/>
+
+  <!-- The Temporal server -->
+  <rect class="engine" x="320" y="56" width="220" height="252" rx="10"/>
+  <text class="name" x="430" y="84">Temporal server</text>
+  <text class="what" x="430" y="103">not written by this project</text>
+  <text class="what" x="430" y="146">each run's history</text>
+  <text class="what" x="430" y="168">the result of each step</text>
+  <text class="what" x="430" y="190">the wait for the person</text>
+  <text class="what" x="430" y="212">the 72-hour timer</text>
+  <text class="what" x="430" y="258">kept in one file, so a run</text>
+  <text class="what" x="430" y="276">survives a restart</text>
+
+  <line class="flow" x1="540" y1="182" x2="618" y2="182" marker-start="url(#arrow)"
+        marker-end="url(#arrow)"/>
+  <text class="label" x="548" y="172">work and</text>
+  <text class="label" x="548" y="202">results</text>
+
+  <!-- The worker -->
+  <rect x="620" y="30" width="310" height="304" rx="12" fill="#f6f8fa" stroke="#d0d7de"
+        stroke-width="1.5"/>
+  <text class="group" x="640" y="54">Worker, holds no state of its own</text>
+
+  <rect class="box" x="645" y="70" width="260" height="64" rx="8"/>
+  <text class="name">
+    <tspan x="775" y="98">The workflow</tspan>
+  </text>
+  <text class="what" x="775" y="117">decide, wait for a person, act</text>
+
+  <line class="flow" x1="710" y1="134" x2="710" y2="176" marker-end="url(#arrow)"/>
+  <line class="flow" x1="840" y1="134" x2="840" y2="176" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="645" y="178" width="125" height="130" rx="8"/>
+  <text class="name" x="707" y="206">Step 1</text>
+  <text class="what" x="707" y="228">the model's</text>
+  <text class="what" x="707" y="246">decision</text>
+  <text class="what" x="707" y="278">tried 3 times</text>
+  <text class="what" x="707" y="296">at most</text>
+
+  <rect class="box" x="780" y="178" width="125" height="130" rx="8"/>
+  <text class="name" x="842" y="206">Step 2</text>
+  <text class="what" x="842" y="228">the action,</text>
+  <text class="what" x="842" y="246">with a key</text>
+  <text class="what" x="842" y="278">tried until</text>
+  <text class="what" x="842" y="296">it succeeds</text>
+
+  <!-- The swap points -->
+  <line class="swap-link" x1="707" y1="308" x2="707" y2="398" marker-end="url(#arrow)"/>
+  <line class="swap-link" x1="842" y1="308" x2="842" y2="398" marker-end="url(#arrow)"/>
+
+  <text class="group" x="330" y="480">Swap points</text>
+
+  <rect class="swap" x="470" y="400" width="290" height="150" rx="8"/>
+  <text class="swap-name" x="615" y="428">Decision model</text>
+  <text class="swap-what" x="615" y="452">reads the request and the policy</text>
+  <text class="swap-what" x="615" y="472">answers reject, accept or ask a person</text>
+  <text class="swap-what" x="615" y="508">built: a stand-in with fixed answers,</text>
+  <text class="swap-what" x="615" y="528">and an adapter on the OpenAI SDK</text>
+
+  <rect class="swap" x="775" y="400" width="160" height="150" rx="8"/>
+  <text class="swap-name" x="855" y="428">Outside action</text>
+  <text class="swap-what" x="855" y="452">does the action once</text>
+  <text class="swap-what" x="855" y="472">for each key</text>
+  <text class="swap-what" x="855" y="508">built: the example's</text>
+  <text class="swap-what" x="855" y="528">payment ledger</text>
+
+  <text class="label" x="30" y="578">A reject, a decline and an unanswered request end with no action.</text>
+</svg>

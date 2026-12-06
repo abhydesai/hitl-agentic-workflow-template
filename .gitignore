@@ -1,0 +1,25 @@
+panels/
+briefs/
+
+# The findings file of ai-code-review, and the reviewers' answers it saves beside it.
+ai-code-review-findings.json
+ai-code-review-findings.answers/
+
+# The keys, copied from `.env.example` and filled in on each machine.
+.env
+
+# Only the shared settings file under .claude/ is tracked.
+.claude/*
+!.claude/settings.json
+
+# What a local run writes: the Temporal development server's file, the stand-in
+# model's record of its calls and the example's payment ledger.
+.local/
+
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
