@@ -18,8 +18,13 @@ def workflow_id_for(request_id: str) -> str:
 
 
 async def connect(settings: Settings) -> Client:
-    """Connect to the Temporal server the settings name."""
-    return await Client.connect(settings.temporal_address)
+    """Connect to the Temporal server the settings name, or raise `ConnectionError`."""
+    try:
+        return await Client.connect(settings.temporal_address)
+    except RuntimeError as error:  # what temporalio 1.37.0 raises for no server
+        raise ConnectionError(
+            f"Cannot reach the Temporal server at {settings.temporal_address}."
+        ) from error
 
 
 async def start_run(client: Client, settings: Settings, run_input: RunInput) -> str:

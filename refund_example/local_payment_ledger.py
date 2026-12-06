@@ -24,15 +24,6 @@ class LocalPaymentLedger:
     ) -> None:
         self._ledger_file = ledger_file
         self._stop_after_payment_for = stop_after_payment_for
-        ledger_file.parent.mkdir(parents=True, exist_ok=True)
-        with self._transaction() as connection:
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS payments (idempotency_key TEXT PRIMARY KEY,"
-                " payload_fingerprint TEXT, amount_cents INTEGER, reference TEXT)"
-            )
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS stops_used (request_id TEXT PRIMARY KEY)"
-            )
 
     async def perform(
         self, *, request_id: str, idempotency_key: str, payload: dict[str, Any]
@@ -91,12 +82,25 @@ class LocalPaymentLedger:
 
     @contextmanager
     def _transaction(self) -> Generator[sqlite3.Connection]:
-        """One transaction that holds the file's write lock from its start."""
+        """One transaction that holds the file's write lock from its start.
+
+        The file and its tables are made on first use, so a command that only reads a
+        run never writes the ledger.
+        """
+        self._ledger_file.parent.mkdir(parents=True, exist_ok=True)
         with closing(
             sqlite3.connect(self._ledger_file, isolation_level=None)
         ) as connection:
             connection.execute("BEGIN IMMEDIATE")
             try:
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS payments (idempotency_key TEXT PRIMARY"
+                    " KEY, payload_fingerprint TEXT, amount_cents INTEGER,"
+                    " reference TEXT)"
+                )
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS stops_used (request_id TEXT PRIMARY KEY)"
+                )
                 yield connection
             except BaseException:
                 connection.execute("ROLLBACK")
