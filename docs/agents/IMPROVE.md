@@ -18,3 +18,7 @@ Run this after the review fixes and before the merge.
 ## Mistakes seen once
 
 Add one line per mistake at the end: the date and what went wrong.
+
+- 2026-12-06: tests checked less than their names said (the action's test checked the
+  key but not the payload or the receipt). Correction on a repeat: a test asserts every
+  output, and every argument passed on, that its name promises.

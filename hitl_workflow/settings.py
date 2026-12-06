@@ -19,7 +19,6 @@ class Settings:
     model: ModelChoice
     openai_model: str | None  # read only for the openai model
     local_folder: Path
-    stop_after_payment_for: str | None  # a request id, for the demonstration only
 
 
 def load_settings(environ: Mapping[str, str]) -> Settings:
@@ -28,12 +27,11 @@ def load_settings(environ: Mapping[str, str]) -> Settings:
         temporal_address=environ.get("HITL_TEMPORAL_ADDRESS") or "localhost:7233",
         task_queue=environ.get("HITL_TASK_QUEUE") or "requests",
         person_time_limit_seconds=_read_time_limit(
-            environ.get("HITL_PERSON_TIME_LIMIT_SECONDS") or "259200"
+            environ.get("HITL_PERSON_TIME_LIMIT_SECONDS", "259200")
         ),
-        model=_read_model_choice(environ.get("HITL_MODEL") or "fixed"),
+        model=_read_model_choice(environ.get("HITL_MODEL", "fixed")),
         openai_model=environ.get("HITL_OPENAI_MODEL") or None,
         local_folder=Path(environ.get("HITL_LOCAL_FOLDER") or ".local"),
-        stop_after_payment_for=environ.get("HITL_STOP_AFTER_PAYMENT_FOR") or None,
     )
 
 

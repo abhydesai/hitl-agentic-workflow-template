@@ -54,7 +54,9 @@ own, so it can stop and start at any time.
 The path of one request:
 
 1. The `start` command reads a request and the policy, and starts a run. The run's id
-   is built from the request's id, so a second start for the same request is refused.
+   is built from the request's id, so a second start for the same request is refused
+   while Temporal keeps the first run, which for a closed run is the namespace's
+   retention period.
    The policy's text and the time limit for the person are copied into the run.
 2. The workflow runs its first step, the model's decision. The decision model reads
    the request's text and the policy and answers reject, accept or ask a person, with

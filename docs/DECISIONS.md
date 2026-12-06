@@ -106,3 +106,12 @@ built.
   hit by hand. The switch is off by default, works once and is read only by the
   example.
 - Rejected or not built: a pause of ten seconds in the ledger on every run.
+
+### 2026-12-06: a closed run's request id is refused only while Temporal keeps the run
+
+- Why: Temporal refuses a second start of a run's id while its server keeps the run,
+  and deletes a closed run after the namespace's retention period. The owner accepted
+  that limit on one run per request id.
+- Rejected or not built: a record of used request ids kept by the template, so that an
+  id stays refused after Temporal deletes its run. It adds a store and a check in
+  `start_run`.

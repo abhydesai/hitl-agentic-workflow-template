@@ -10,7 +10,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]
+dev = [
+    "lefthook",
+    "pytest",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov",
+    "ruff",
+    "ty",
+]
 
 [tool.ruff]
 line-length = 90
@@ -24,4 +31,5 @@ max-complexity = 15
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
 addopts = "--cov=hitl_workflow --cov-report=term-missing --cov-fail-under=80"

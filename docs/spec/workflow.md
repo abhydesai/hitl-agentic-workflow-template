@@ -218,7 +218,7 @@ Each is an environment variable with a default.
 | `OPENAI_API_KEY` | none | Read by the OpenAI SDK. Needed only for `openai` |
 | `OPENAI_BASE_URL` | none | Read by the OpenAI SDK, to reach another server with the same interface |
 | `HITL_LOCAL_FOLDER` | `.local` | Where the stand-ins keep their files |
-| `HITL_STOP_AFTER_PAYMENT_FOR` | none | A request id. Used only by the demonstration |
+| `HITL_STOP_AFTER_PAYMENT_FOR` | none | A request id. Read by the refund example, not by `settings.py`. Used only by the demonstration |
 
 ## The steps' time limits and retries
 
@@ -393,6 +393,12 @@ test environment that skips time and on the full local server.
   after the first, on the other worker. So in the demonstration the action runs again
   once 30 seconds have passed since its first try began, plus the pause before the next
   try, and not as soon as the worker starts again.
+
+Found while building the workflow's tests: time skips only through the handle that
+`start_workflow` returns. `start_run` returns the run's id, so a test that waits out
+the time limit skips it with the environment's `sleep`. And one environment shared by
+several tests stopped skipping time once a run left by an earlier test, with its
+worker gone, reached its timer. So each workflow test starts an environment of its own.
 
 Found on the way: a query needs a running worker to answer it. With no worker, it
 fails with `RPCError` once its `rpc_timeout` passes, which the probe set to 15

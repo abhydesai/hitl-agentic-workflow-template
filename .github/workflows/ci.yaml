@@ -31,7 +31,22 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Run the checks
+      - name: Install the dependencies
+        run: uv sync --locked
+
+      # The workflow tests use Temporal's test server, which the SDK downloads on
+      # first use. A step of its own keeps that download out of the tests' time.
+      - name: Download Temporal's test server
         run: |
-          uv sync --locked
-          npm run check
+          uv run python -c "
+          import asyncio
+          from temporalio.testing import WorkflowEnvironment
+
+          async def start_and_stop() -> None:
+              await (await WorkflowEnvironment.start_time_skipping()).shutdown()
+
+          asyncio.run(start_and_stop())
+          "
+
+      - name: Run the checks
+        run: npm run check
