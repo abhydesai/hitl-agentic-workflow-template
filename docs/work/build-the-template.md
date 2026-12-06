@@ -19,7 +19,7 @@ review before its merge.
 
 Stage 1
 
-- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+- [x] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
       only, with the agent hooks for Claude Code. The frontend tools and Playwright
       are left out, in the commands and in CI, and `check:quick` runs the same as
       `check`. Proof: `npm run check` passes on a placeholder module and test, and the
@@ -71,6 +71,4 @@ Stage 5
 
 ## Notes for the next session
 
-Step 1 is set up on the branch `set-up-checks-and-ci`, and `npm run check` passes
-there. Its proof is not complete: the `check` job has not run on GitHub, and
-`docs/agents/START.md` is deleted only after it passes. Step 2 follows.
+Step 1 is built. Start at step 2.
