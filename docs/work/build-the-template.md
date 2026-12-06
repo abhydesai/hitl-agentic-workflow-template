@@ -62,7 +62,7 @@ Stage 5
 
 Stage 6
 
-- [ ] 11. `README.md`: how to install the `temporal` tool, start the server and the
+- [x] 11. `README.md`: how to install the `temporal` tool, start the server and the
       worker, run the three sample requests, and put in a use case of one's own.
 - [ ] 12. By the owner or with the owner watching, on the real development server:
       both parts of the demonstration in `docs/spec/workflow.md`. Proof: the counts of
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 to 10 are built. Start at step 11.
+Steps 1 to 11 are built. Start at step 12.

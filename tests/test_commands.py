@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ from refund_example.use_case import SAMPLE_REQUESTS_FOLDER, build_use_case
 from tests.workflow_harness import running_worker
 
 GOES_TO_A_PERSON = SAMPLE_REQUESTS_FOLDER / "large_amount_changed_mind.json"
+LEDGER_FILE_NAME = "payment_ledger.sqlite"
 
 
 @pytest.mark.asyncio
@@ -41,6 +43,7 @@ async def test_start_decide_and_status_take_a_request_through_a_persons_accept(
         started = await command("start", str(GOES_TO_A_PERSON))
         started_again = await command("start", str(GOES_TO_A_PERSON))
         await _wait_for_stage(command, request_id, "waiting_for_person", capsys)
+        ledger_written_before_the_action = LEDGER_FILE_NAME in os.listdir(tmp_path)
         decided = await command("decide", request_id, "accept", "--by", "sam")
         closed = await _wait_for_stage(command, request_id, "closed", capsys)
         declined_late = await command("decide", request_id, "decline", "--by", "kim")
@@ -48,6 +51,7 @@ async def test_start_decide_and_status_take_a_request_through_a_persons_accept(
     ledger = use_case.outside_action
     assert isinstance(ledger, LocalPaymentLedger)
     assert (started, started_again, decided, declined_late) == (0, 1, 0, 1)
+    assert not ledger_written_before_the_action
     assert closed["person_decision"] == {"verdict": "accept", "decided_by": "sam"}
     assert closed["outcome"] == "action_done"
     assert ledger.payments_for(f"action-{request_id}") == 1
@@ -83,3 +87,4 @@ def test_a_command_with_no_server_to_reach_prints_an_error_and_returns_1(
 
     assert returned == 1
     assert "Cannot reach the Temporal server" in capsys.readouterr().err
+    assert not (tmp_path / LEDGER_FILE_NAME).exists()

@@ -23,6 +23,9 @@ def build_decision_model(settings: Settings, use_case: UseCase) -> DecisionModel
     try:
         # Each try is paid, so the step's three tries are the only ones: no retries
         # inside the SDK, and a call ends before the step's 120-second limit.
+        # Left out on purpose: the SDK's timeout holds for each read, so a server
+        # that keeps sending slowly can run a call past 110 seconds. The template
+        # does not guard against such a server.
         client = AsyncOpenAI(max_retries=0, timeout=110)
     except OpenAIError as error:  # raised for a missing OPENAI_API_KEY
         raise ModelNotSetUp(str(error)) from error

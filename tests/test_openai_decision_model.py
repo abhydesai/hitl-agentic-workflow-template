@@ -95,3 +95,18 @@ def test_a_missing_key_or_model_name_raises_model_not_set_up(
 
     with pytest.raises(ModelNotSetUp):
         build_decision_model(load_settings(environ), use_case)
+
+
+def test_the_built_client_makes_no_retries_of_its_own_and_ends_a_call_at_110_seconds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    environ = {"HITL_MODEL": "openai", "HITL_OPENAI_MODEL": "a-model"}
+    monkeypatch.setenv("OPENAI_API_KEY", "a-made-up-key")
+    use_case = UseCase("P1.", {}, MadeUpAction())
+
+    model = build_decision_model(load_settings(environ), use_case)
+
+    assert isinstance(model, OpenAIDecisionModel)
+    client = model._client
+    assert (client.max_retries, client.timeout) == (0, 110)
+    asyncio.run(client.close())
