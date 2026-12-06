@@ -35,11 +35,11 @@ Stage 2
 
 Stage 3
 
-- [ ] 3. `request_types.py`, `swap_points.py` and `settings.py`. Proof: rule 21, and a
+- [x] 3. `request_types.py`, `swap_points.py` and `settings.py`. Proof: rule 21, and a
       setting with a bad value is refused.
-- [ ] 4. `read_model_answer.py` and `fixed_answer_model.py`. Proof: rules 4 (the
+- [x] 4. `read_model_answer.py` and `fixed_answer_model.py`. Proof: rules 4 (the
       reading) and 22.
-- [ ] 5. `request_activities.py`. Proof: rule 12, with a made-up model and a made-up
+- [x] 5. `request_activities.py`. Proof: rule 12, with a made-up model and a made-up
       action.
 
 Stage 4
@@ -75,4 +75,4 @@ Stage 6
 
 ## Notes for the next session
 
-Steps 1 and 2 are built. Start at step 3.
+Steps 1 to 5 are built. Start at step 6.

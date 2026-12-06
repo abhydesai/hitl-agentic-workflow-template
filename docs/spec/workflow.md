@@ -145,6 +145,11 @@ first receipt and does nothing more, and a key used again with another payload r
 A `DecisionModel` returns one of the three routes or raises. It never turns a failure
 into an accept.
 
+A model that answers in text is asked for a JSON object, which `read_model_answer`
+reads: `route`, one of `reject`, `accept` and `ask_person`, and `reason`, a text that
+is not empty. Any other answer becomes an ask-a-person whose reason says so and shows
+the first 200 characters of the answer.
+
 ## Functions
 
 ```python
@@ -161,6 +166,7 @@ class OpenAIDecisionModel:  # DecisionModel
     def __init__(self, client: AsyncOpenAI, model_name: str) -> None
 
 # request_activities.py
+def idempotency_key_for(request_id: str) -> str      # "action-<request_id>"
 class RequestActivities:
     def __init__(self, model: DecisionModel, action: OutsideAction) -> None
     async def decide_on_request(self, run_input: RunInput) -> ModelDecision
@@ -175,7 +181,6 @@ class RequestWorkflow:
 
 # run_client.py
 def workflow_id_for(request_id: str) -> str          # "request-<request_id>"
-def idempotency_key_for(request_id: str) -> str      # "action-<request_id>"
 async def connect(settings: Settings) -> Client
 async def start_run(client: Client, settings: Settings, run_input: RunInput) -> str
 async def submit_person_decision(
@@ -273,7 +278,8 @@ The action
 The run
 
 16. A second start with a request id that has a run, open or closed, is refused, and
-    the model is not called for it.
+    the model is not called for it. A closed run counts while the server keeps it,
+    which is the namespace's retention period.
 17. The policy's text and the time limit of a run stay as they were at its start when
     the policy file or the environment changes afterwards.
 18. A worker replaced by a new one while the run waits, followed by an accept, gives
@@ -349,7 +355,9 @@ test environment that skips time and on the full local server.
 - The policy is `id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE` on
   `start_workflow`, from `temporalio.common`. A second start of a closed run's id
   raises `WorkflowAlreadyStartedError` from `temporalio.exceptions`, and so does a
-  second start of a running run's id, with no further option.
+  second start of a running run's id, with no further option. A closed run's id is
+  refused only while the server keeps the closed run. The server deletes it after the
+  namespace's retention period, and the id can then start a new run.
 - Both test environments download a server on first use, into the system's temporary
   folder, and use that copy from then on. The environment that skips time takes a test
   server of 66 MB, and the full local server takes the `temporal` tool, 121 MB. So the
@@ -387,4 +395,7 @@ test environment that skips time and on the full local server.
   try, and not as soon as the worker starts again.
 
 Found on the way: a query needs a running worker to answer it. With no worker, it
-fails with `RPCError` after its time limit. So `status` needs the worker running.
+fails with `RPCError` once its `rpc_timeout` passes, which the probe set to 15
+seconds. So `status` needs the worker running, and `view_run` passes an `rpc_timeout`
+of 10 seconds to the query and lets the `RPCError` reach the command, which reports
+it.
