@@ -235,7 +235,12 @@ async def _stop_around_the_payment(
     await _start(client, settings, use_case, ACCEPTED_BY_THE_MODEL)
     worker = processes.worker
     assert worker is not None
-    exit_code = await asyncio.to_thread(worker.wait, READY_TIME_LIMIT_SECONDS)
+    try:
+        exit_code = await asyncio.to_thread(worker.wait, READY_TIME_LIMIT_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError(
+            f"The worker did not exit after paying {request_id} in time."
+        ) from None
     if exit_code != STOPPED_EXIT_CODE:
         raise TimeoutError(f"The worker ended with {exit_code}, not after a payment.")
     print(f"  The worker paid {request_id} and exited before the step returned.")
@@ -261,7 +266,11 @@ async def _start(
 
 
 async def _connect_when_ready(settings: Settings, processes: ChildProcesses) -> Client:
-    """Connect once the server answers, for at most 30 seconds."""
+    """Connect once the server answers, for at most 30 seconds.
+
+    Left out on purpose: a server of someone else's already on the demo's port is not
+    detected, and the demo would run on it.
+    """
     deadline = time.monotonic() + READY_TIME_LIMIT_SECONDS
     while True:
         try:

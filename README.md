@@ -250,8 +250,9 @@ chosen in `build_decision_model` in `hitl_workflow/run_worker.py`.
 
 `uv sync` installs the tools, and `uv run lefthook install` sets up the pre-commit
 hook. `npm run check` runs the formatter check, the linter, the type checker, the
-secrets scan and the tests. It needs Node.js and
-[gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
+secrets scan and the tests. It needs Node.js,
+[gitleaks](https://github.com/gitleaks/gitleaks) and the `temporal` tool as well as uv,
+because one test runs the demonstration. `AGENTS.md` says how to
 work in the repo.
 
 ## What it leaves out

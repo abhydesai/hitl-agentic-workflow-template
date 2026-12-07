@@ -15,3 +15,5 @@ the same day adds a number, as in `2026-12-04.1`.
 - The commands `worker`, `start`, `decide` and `status`, run with the example as
   `python -m refund_example`.
 - A real model through the OpenAI SDK, chosen with `HITL_MODEL=openai`.
+- `python -m refund_example demo`, which stops the processes in the middle of two runs
+  and ends with a pass or fail line per claim.
