@@ -115,3 +115,20 @@ built.
 - Rejected or not built: a record of used request ids kept by the template, so that an
   id stays refused after Temporal deletes its run. It adds a store and a check in
   `start_run`.
+
+### 2026-12-06: a call of the model is limited by the SDK's timeout, not by a deadline on the whole call
+
+- Why: the OpenAI client makes no retries and has a timeout of 110 seconds, inside the
+  step's 120-second limit. That timeout holds for each read, so a server that keeps
+  sending slowly can run a call past the step's limit, and Temporal can start a second
+  paid try while the first is still open. The template leaves this case out.
+- Rejected or not built: a deadline of 110 seconds around the whole call in the
+  adapter, which a review suggested twice.
+
+### 2026-12-06: a real model is run once on the three sample requests before the first version
+
+- Why: the owner's choice, to check that the real adapter routes the samples as the
+  stand-in model does. It was run with `openai/gpt-6.2-sol` through OpenRouter, and the
+  README holds the result under "What was run".
+- Rejected or not built: checking the first version only with the stand-in model and
+  the adapter's tests.

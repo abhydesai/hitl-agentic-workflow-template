@@ -107,7 +107,9 @@ gateway. Every setting, with its default, is in the settings table of
 
 ## Stop the processes in the middle of a run
 
-Two walk-throughs show that a run goes on after its processes stop.
+Two walk-throughs show that a run goes on after its processes stop. Each starts by
+deleting `.local/`, which removes every run on the local server, the model's calls and
+the ledger. Keep a copy of the folder if anything in it is needed.
 
 Stop during the wait:
 
@@ -119,12 +121,14 @@ Stop during the wait:
 3. `status refund-1003` shows the run still at `waiting_for_person`, with the model's
    decision. Send an accept with `decide`, and run `status refund-1003` until it shows
    `closed` with the outcome `action_done`.
-4. The stand-in model was called once for `refund-1003`, and the ledger holds one
-   payment for its key, `action-refund-1003`:
+4. The stand-in model was called once for `refund-1003`, the ledger holds one
+   payment for its key, `action-refund-1003`, and the run's history shows each step
+   tried once:
 
 ```sh
 sqlite3 .local/model_calls.sqlite "SELECT request_id, COUNT(*) FROM calls GROUP BY 1"
 sqlite3 .local/payment_ledger.sqlite "SELECT idempotency_key FROM payments"
+temporal workflow show -w request-refund-1003
 ```
 
 Stop around the action:
@@ -142,9 +146,9 @@ Stop around the action:
 3. Start the worker again, with or without the switch. Once the step's 30-second time
    limit has passed, Temporal runs the step again with the same key, and the ledger
    returns the first payment's receipt.
-4. The ledger holds one payment for `action-refund-1002`, and the run at
-   `http://localhost:8233` shows the action step with two tries and the model step
-   with one.
+4. The ledger holds one payment for `action-refund-1002`, and the run's history, at
+   `http://localhost:8233` or from `temporal workflow show -w request-refund-1002`,
+   shows the action step with two tries and the model step with one.
 
 ## What was run
 
@@ -163,8 +167,20 @@ and the ledger returned the first receipt for the repeated key, so the payment w
 made once.
 
 The processes were stopped with SIGTERM, not Ctrl-C, because the commands ran from a
-script. The tries come from the run's history, `temporal workflow show -w
-request-refund-1002`.
+script. The tries come from each run's history, read as the walk-throughs show.
+
+The three sample requests were also run once with a real model, `openai/gpt-6.2-sol`
+through OpenRouter, set with `HITL_MODEL=openai` and `OPENAI_BASE_URL`, from an empty
+`.local/` folder.
+
+| Request | The model's answer | How the run ended | Tries of the model step |
+|---|---|---|---|
+| `refund-1001` | Reject | `rejected`, no payment | 1 |
+| `refund-1002` | Accept | `action_done`, one payment | 1 |
+| `refund-1003` | Ask a person | Waits for `decide` | 1 |
+
+The real model sent each request where the stand-in model's fixed answer sends it, on
+its first try, and named the policy's rule in each reason.
 
 ## Put in a use case of your own
 
