@@ -236,8 +236,11 @@ Each is an environment variable with a default.
 | `perform_action` | 30 seconds | No limit, with a growing pause | `ActionRefused` |
 
 The model's step is limited because each try is paid. So the OpenAI client makes no
-retries of its own, and ends a call after 110 seconds, inside the step's limit. The action's step is safe to
-repeat, so it goes on through an outage of the outside system.
+retries of its own, and has a timeout of 110 seconds, inside the step's limit. The
+SDK's timeout holds for each read, not for the whole call, so a server that keeps
+sending slowly can run a call past it; the template does not guard against that. The
+action's step is safe to repeat, so it goes on through an outage of the outside
+system.
 
 ## Rules
 

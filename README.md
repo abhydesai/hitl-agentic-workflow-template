@@ -48,6 +48,7 @@ folder:
 
 ```sh
 uv sync
+mkdir -p .local
 temporal server start-dev --db-filename .local/temporal.db
 ```
 
@@ -73,7 +74,8 @@ done
 | `refund-1003`, a jacket for 180.00, changed mind | Ask a person | Waits for `decide` |
 
 `status` prints a run's state as JSON, and `decide` sends a person's decision to a run
-that waits:
+that waits. A run is at `deciding` until the model's step ends, so run `status` until
+it shows `waiting_for_person` before sending `decide`:
 
 ```sh
 uv run python -m refund_example status refund-1003
@@ -92,8 +94,8 @@ to start again from nothing.
 ### A real model
 
 The worker calls a real model through the OpenAI SDK when `HITL_MODEL` is `openai`.
-Copy `.env.example` to `.env`, fill in `OPENAI_API_KEY` and `HITL_OPENAI_MODEL`, and
-start the worker with it:
+Copy `.env.example` to `.env`, set `HITL_MODEL=openai`, fill in `OPENAI_API_KEY` and
+`HITL_OPENAI_MODEL`, and start the worker with it:
 
 ```sh
 uv run --env-file .env python -m refund_example worker
@@ -109,11 +111,14 @@ Two walk-throughs show that a run goes on after its processes stop.
 
 Stop during the wait:
 
-1. Start the server and the worker as above, and start `large_amount_changed_mind.json`.
+1. Start from an empty `.local/` folder: stop the worker and the server, delete the
+   folder, and start both again as above. Start `large_amount_changed_mind.json`, and
+   run `status refund-1003` until it shows `waiting_for_person`.
 2. Stop the worker and the server with Ctrl-C, then start both again with the same
    commands.
 3. `status refund-1003` shows the run still at `waiting_for_person`, with the model's
-   decision. Send an accept with `decide`.
+   decision. Send an accept with `decide`, and run `status refund-1003` until it shows
+   `closed` with the outcome `action_done`.
 4. The stand-in model was called once for `refund-1003`, and the ledger holds one
    payment for its key, `action-refund-1003`:
 
@@ -124,8 +129,9 @@ sqlite3 .local/payment_ledger.sqlite "SELECT idempotency_key FROM payments"
 
 Stop around the action:
 
-1. Stop the worker and the server, delete `.local/`, and start the server again. Start
-   the worker with the switch that makes it exit right after a payment:
+1. Stop the worker and the server, delete `.local/`, and start the server again as
+   above, with `mkdir -p .local` first. Start the worker with the switch that makes it
+   exit right after a payment:
 
    ```sh
    HITL_STOP_AFTER_PAYMENT_FOR=refund-1002 uv run python -m refund_example worker
@@ -140,6 +146,26 @@ Stop around the action:
    `http://localhost:8233` shows the action step with two tries and the model step
    with one.
 
+## What was run
+
+Both walk-throughs were run on December 6, 2026, as written above, with the `temporal`
+tool 1.10.1 and the stand-in model, from an empty `.local/` folder each time. The
+owner watched the second run of them in Temporal's web view.
+
+| Walk-through | Request | Calls of the model | Payments | Tries of the action step |
+|---|---|---|---|---|
+| Stop during the wait | `refund-1003` | 1 | 1 | 1 |
+| Stop around the action | `refund-1002` | 1 | 1 | 2 |
+
+Each run closed as `action_done` with one call of the model and one payment, after its
+processes had stopped in the middle of it. In the second, the action step ran twice
+and the ledger returned the first receipt for the repeated key, so the payment was
+made once.
+
+The processes were stopped with SIGTERM, not Ctrl-C, because the commands ran from a
+script. The tries come from the run's history, `temporal workflow show -w
+request-refund-1002`.
+
 ## Put in a use case of your own
 
 A use case is three things, put together in a `UseCase` from
@@ -151,9 +177,10 @@ with the same parts:
 - Fixed answers for the stand-in model, by request text, so the use case runs without
   a key. With a real model they are not read.
 - A class with the `perform` method of the `OutsideAction` protocol. It does the action
-  once per key: a repeat of a key returns the first receipt and does nothing more. It
-  raises `ActionRefused` when the outside system refuses, and the step is not tried
-  again.
+  once per key: a repeat of a key with the same payload returns the first receipt and
+  does nothing more, and a key used again with another payload raises `ActionRefused`.
+  It also raises `ActionRefused` when the outside system refuses, and the step is not
+  tried again.
 - A `build_use_case` function and a `__main__.py` that passes the use case to
   `run_command`, as `refund_example/__main__.py` does.
 - Request files: JSON with `request_id`, `text`, and `action_payload`, the data the
