@@ -39,6 +39,23 @@ model is set in configuration.
 
 Each part is described in `docs/SPEC.md`.
 
+## Make it your own
+
+1. Create a new repo from this one, under your workflow's own name.
+2. Open a coding agent in the repo and say what the workflow is for.
+
+The agent then follows `docs/agents/START.md`. It takes these steps, which you can also
+take by hand:
+
+1. It asks about the use: the requests, the policy, the person who decides, the model,
+   the action on the outside system, and where Temporal runs.
+2. It runs the example and the demonstration as they are.
+3. It compares your answers with what is built, and lists which parts your use needs
+   replaced or added. You agree the list before any code changes. For many uses the
+   list is a use case of your own and nothing else.
+4. It makes the repo yours: the name, the README, the spec's overview, the changelog
+   and the project's settings.
+
 ## Run the example
 
 It needs [uv](https://docs.astral.sh/uv/) and Temporal's `temporal` tool. On macOS,

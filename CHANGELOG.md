@@ -17,3 +17,5 @@ the same day adds a number, as in `2026-12-04.1`.
 - A real model through the OpenAI SDK, chosen with `HITL_MODEL=openai`.
 - `python -m refund_example demo`, which stops the processes in the middle of two runs
   and ends with a pass or fail line per claim.
+- `docs/agents/START.md`, the steps a coding agent follows once to make a repo started
+  from the template the person's own.
