@@ -116,7 +116,7 @@ The action is done once because the outside system refuses a repeat of its key.
 | The adapter for a real model on the OpenAI SDK | Core |
 | The refund example: a policy, three sample requests and a payment ledger | Core |
 | The commands `worker`, `start`, `decide` and `status` | Core |
-| The demonstration: stop the process during the wait and around the action, and count one recorded answer and one payment | Core |
+| The demonstration, one command: stop the processes during the wait and around the action, and check one call of the model and one payment | Core |
 | The name of the person who decided, recorded and not checked | Extra |
 
 ## Not built, and where each attaches

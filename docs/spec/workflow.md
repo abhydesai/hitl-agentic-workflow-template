@@ -31,7 +31,8 @@ imports the example.
 | `fixed_answers.json` | The stand-in model's answer for each sample request |
 | `local_payment_ledger.py` | The `OutsideAction` stand-in: a SQLite file of payments |
 | `use_case.py` | `build_use_case`, which puts the four together |
-| `__main__.py` | Runs the commands with this use case: `python -m refund_example` |
+| `demonstration.py` | The `demo` command: both stops on a server of its own, and a line per claim |
+| `__main__.py` | Runs the commands with this use case: `python -m refund_example`; `demo` runs the demonstration |
 
 Workflow code must be deterministic, so `request_workflow.py` imports only the standard
 library, Temporal and `request_types.py`. The models, the ledger and the settings are
@@ -202,6 +203,8 @@ class LocalPaymentLedger:  # OutsideAction
         self, ledger_file: Path, stop_after_payment_for: str | None = None
     ) -> None
     def payments_for(self, idempotency_key: str) -> int
+def run_demonstration() -> int  # 0 when every claim passes
+async def tries_by_step(client: Client, request_id: str) -> dict[str, int]
 ```
 
 The commands are `worker`, `start <request file>`, `decide <request id> accept|decline
@@ -331,7 +334,22 @@ with one row per call.
 
 ## The demonstration
 
-The README walks a person through it on the real development server. It has two parts.
+`python -m refund_example demo`, in `refund_example/demonstration.py`, runs both parts
+on the real development server. It starts `temporal server start-dev` on port 7234, with
+its database in `.local/demo/`, and the worker, as child processes, and stops each with
+SIGTERM. It sends the steps' commands through `run_client.py`, prints one line per step,
+and ends with one line per claim, with the expected and actual count and PASS or FAIL.
+It returns 0 when every claim passes, else 1.
+
+| Claim | Expected | Read from |
+|---|---|---|
+| `refund-1003`: calls of the model | 1 | The stand-in model's file |
+| `refund-1003`: payments | 1 | The ledger |
+| `refund-1002`: payments | 1 | The ledger |
+| `refund-1002`: tries of the action step | 2 | The `attempt` of the step's last start in the run's history |
+| `refund-1002`: tries of the model step | 1 | The same, for the model's step |
+
+The README also walks a person through the two parts by hand.
 
 Stop during the wait:
 
