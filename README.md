@@ -109,7 +109,8 @@ gateway. Every setting, with its default, is in the settings table of
 
 Two walk-throughs show that a run goes on after its processes stop. Each starts by
 deleting `.local/`, which removes every run on the local server, the model's calls and
-the ledger. Keep a copy of the folder if anything in it is needed.
+the ledger when `HITL_LOCAL_FOLDER` is left at its default. Keep a copy of the folder if
+anything in it is needed.
 
 Stop during the wait:
 
@@ -148,7 +149,9 @@ Stop around the action:
    returns the first payment's receipt.
 4. The ledger holds one payment for `action-refund-1002`, and the run's history, at
    `http://localhost:8233` or from `temporal workflow show -w request-refund-1002`,
-   shows the action step with two tries and the model step with one.
+   shows the action step with two tries and the model step with one. The tries are the
+   `attempt` field of each step's start event: 2 for `perform_action` and 1 for
+   `decide_on_request`.
 
 ## What was run
 
