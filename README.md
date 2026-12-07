@@ -149,7 +149,8 @@ Stop around the action:
 ## What was run
 
 Both walk-throughs were run on December 6, 2026, as written above, with the `temporal`
-tool 1.10.1 and the stand-in model, from an empty `.local/` folder each time.
+tool 1.10.1 and the stand-in model, from an empty `.local/` folder each time. The
+owner watched the second run of them in Temporal's web view.
 
 | Walk-through | Request | Calls of the model | Payments | Tries of the action step |
 |---|---|---|---|---|
