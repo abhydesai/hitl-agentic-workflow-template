@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITLEAKS_VERSION: 8.30.1
+      TEMPORAL_CLI_VERSION: 1.10.1
     steps:
       # The full history, so that the secrets scan reads every commit.
       - uses: actions/checkout@v7
@@ -47,6 +48,13 @@ jobs:
 
           asyncio.run(start_and_stop())
           "
+
+      # One test runs the demonstration, which starts Temporal's development server.
+      - name: Install Temporal's temporal tool
+        run: |
+          url="https://temporal.download/cli/archive/v${TEMPORAL_CLI_VERSION}"
+          curl -sSfL "$url?platform=linux&arch=amd64" | tar -xz temporal
+          sudo mv temporal /usr/local/bin/temporal
 
       - name: Run the checks
         run: npm run check

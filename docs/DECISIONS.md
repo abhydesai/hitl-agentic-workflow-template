@@ -132,3 +132,12 @@ built.
   README holds the result under "What was run".
 - Rejected or not built: checking the first version only with the stand-in model and
   the adapter's tests.
+
+### 2026-12-06: the demonstration is one command that checks its own claims
+
+- Why: the owner watched the demonstration done by hand, in three terminals with
+  Ctrl-C and `sqlite3` counts, and found it hard to tell what it showed and whether it
+  worked. `python -m refund_example demo` starts the server and the worker itself,
+  says what each part shows, and ends with a pass or fail line per claim.
+- Rejected or not built: the walk-through by hand as the only way to see it. It stays
+  in the README as an extra.

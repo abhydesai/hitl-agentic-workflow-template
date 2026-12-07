@@ -107,9 +107,45 @@ gateway. Every setting, with its default, is in the settings table of
 
 ## Stop the processes in the middle of a run
 
-Two walk-throughs show that a run goes on after its processes stop. Each starts by
+The demonstration shows two things:
+
+- A request waiting for a person survives the worker and the server stopping: its
+  model is called once and its payment is made once.
+- A stop right after a payment does not pay twice: the action step runs again with the
+  same key, and the ledger returns the first receipt.
+
+One command runs both, in about 40 seconds:
+
+```sh
+uv run python -m refund_example demo
+```
+
+It starts its own Temporal server on port 7234, with the web view at
+`http://localhost:8234`, and its own worker, keeps their files and output in
+`.local/demo/`, and stops both when it ends. It empties `.local/demo/` when it starts
+and leaves the rest of `.local/` alone. It prints a line before each step and ends with
+one line per claim, and returns 0 when every claim passes:
+
+```text
+Claim                                  Expected  Actual
+refund-1003: calls of the model               1       1  PASS
+refund-1003: payments                         1       1  PASS
+refund-1002: payments                         1       1  PASS
+refund-1002: tries of the action step         2       2  PASS
+refund-1002: tries of the model step          1       1  PASS
+```
+
+The tries are read from the run's history in Temporal. Part 1 stops the worker and the
+server while `refund-1003` waits, starts both again, and sends an accept. Part 2 starts
+the worker with a switch that makes it exit right after it pays `refund-1002`, then
+starts it again; Temporal runs the step again once its 30-second time limit has passed.
+
+### The same by hand
+
+The two walk-throughs below do the same steps in three terminals. Each starts by
 deleting `.local/`, which removes every run on the local server, the model's calls and
-the ledger. Keep a copy of the folder if anything in it is needed.
+the ledger when `HITL_LOCAL_FOLDER` is left at its default. Keep a copy of the folder if
+anything in it is needed.
 
 Stop during the wait:
 
@@ -148,9 +184,14 @@ Stop around the action:
    returns the first payment's receipt.
 4. The ledger holds one payment for `action-refund-1002`, and the run's history, at
    `http://localhost:8233` or from `temporal workflow show -w request-refund-1002`,
-   shows the action step with two tries and the model step with one.
+   shows the action step with two tries and the model step with one. The tries are the
+   `attempt` field of each step's start event: 2 for `perform_action` and 1 for
+   `decide_on_request`.
 
 ## What was run
+
+The demo command was run on December 6, 2026, with the `temporal` tool 1.10.1, and
+printed the five lines above, each a pass.
 
 Both walk-throughs were run on December 6, 2026, as written above, with the `temporal`
 tool 1.10.1 and the stand-in model, from an empty `.local/` folder each time. The
