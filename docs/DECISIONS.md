@@ -124,3 +124,11 @@ built.
   paid try while the first is still open. The template leaves this case out.
 - Rejected or not built: a deadline of 110 seconds around the whole call in the
   adapter, which a review suggested twice.
+
+### 2026-12-06: a real model is run once on the three sample requests before the first version
+
+- Why: the owner's choice, to check that the real adapter routes the samples as the
+  stand-in model does. It was run with `openai/gpt-6.2-sol` through OpenRouter, and the
+  README holds the result under "What was run".
+- Rejected or not built: checking the first version only with the stand-in model and
+  the adapter's tests.

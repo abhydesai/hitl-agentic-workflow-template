@@ -169,6 +169,19 @@ made once.
 The processes were stopped with SIGTERM, not Ctrl-C, because the commands ran from a
 script. The tries come from each run's history, read as the walk-throughs show.
 
+The three sample requests were also run once with a real model, `openai/gpt-6.2-sol`
+through OpenRouter, set with `HITL_MODEL=openai` and `OPENAI_BASE_URL`, from an empty
+`.local/` folder.
+
+| Request | The model's answer | How the run ended | Tries of the model step |
+|---|---|---|---|
+| `refund-1001` | Reject | `rejected`, no payment | 1 |
+| `refund-1002` | Accept | `action_done`, one payment | 1 |
+| `refund-1003` | Ask a person | Waits for `decide` | 1 |
+
+The real model sent each request where the stand-in model's fixed answer sends it, on
+its first try, and named the policy's rule in each reason.
+
 ## Put in a use case of your own
 
 A use case is three things, put together in a `UseCase` from
