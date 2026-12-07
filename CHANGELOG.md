@@ -8,6 +8,10 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+## 2026-12-06
+
+The first version. It holds everything `docs/SPEC.md` describes:
+
 - The workflow and its client: the model's decision, the wait for a person, the action,
   and the time limit, on Temporal.
 - The refund example in `refund_example/`: a policy, three sample requests, the stand-in

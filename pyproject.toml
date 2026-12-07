@@ -1,6 +1,6 @@
 [project]
 name = "hitl-agentic-workflow-template"
-version = "0.0.0"
+version = "2026.12.6"
 description = "A small project to start from when a language model decides what happens to a request and a person signs off on some of them, on Temporal."
 requires-python = ">=3.12"
 readme = "README.md"
