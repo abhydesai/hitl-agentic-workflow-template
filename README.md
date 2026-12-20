@@ -11,9 +11,9 @@ starts again. This project does not write that machinery. It runs on
 [Temporal](https://temporal.io), an open-source durable execution engine, which keeps
 each run's history, its timer and the results of its steps.
 
-It is a template, not a finished product. It builds the least that makes the system
-work, puts each part that differs between uses behind a swap point, and lists what it
-leaves out and where each would attach.
+As a template, it builds the least that makes the system work, puts each part that
+differs between uses behind a swap point, and lists what it leaves out and where each
+would attach.
 
 ## How it works
 
