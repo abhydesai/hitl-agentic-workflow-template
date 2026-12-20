@@ -141,3 +141,13 @@ built.
   says what each part shows, and ends with a pass or fail line per claim.
 - Rejected or not built: the walk-through by hand as the only way to see it. It stays
   in the README as an extra.
+
+### 2026-12-20: add the community files from agent-repo-template 2026-12-13
+
+- Why: the repo is public, and GitHub's Community standards checklist looks for a code of
+  conduct, a contributing guide, a security policy, issue templates and a pull request
+  template. All five were added, as in the other templates of the set; security reports
+  go through GitHub's private vulnerability reporting.
+- Rejected or not built: an email or forwarding address for reports, since the maintainer
+  is one person; the Contributor Covenant, whose promise to investigate every report one
+  person cannot keep.
